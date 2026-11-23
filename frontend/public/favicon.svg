@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="PetCare paw print">
+  <g fill="#155B75">
+    <ellipse cx="12.5" cy="25" rx="7" ry="10" transform="rotate(-24 12.5 25)"/>
+    <ellipse cx="25" cy="15" rx="7" ry="10" transform="rotate(-9 25 15)"/>
+    <ellipse cx="40" cy="15" rx="7" ry="10" transform="rotate(9 40 15)"/>
+    <ellipse cx="52" cy="25" rx="7" ry="10" transform="rotate(24 52 25)"/>
+    <path d="M32 29c-7 0-10 6-14 10-4 4-7 7-7 12 0 6 5 10 11 10 4 0 7-2 10-2s6 2 10 2c6 0 11-4 11-10 0-5-3-8-7-12-4-4-7-10-14-10Z"/>
+  </g>
+</svg>

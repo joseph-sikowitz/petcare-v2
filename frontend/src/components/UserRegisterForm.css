@@ -1,0 +1,59 @@
+/*
+  Author: Joseph Sikowitz
+  November 2026
+
+  UserRegisterForm.jsx styling
+*/
+
+.userregister-form-card {
+  width: 100%;
+  max-width: 480px;
+  margin-inline: auto;
+}
+
+.userregister-form-grid {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.userregister-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.userregister-field label {
+  font-weight: 600;
+  color: #333;
+}
+
+.userregister-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.userregister-btn {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.userregister-btn-primary {
+  background-color: #367fa6;
+  color: white;
+}
+
+.userregister-btn:hover {
+  background: var(--color-primary-dark);
+  color: #fff;
+  transform: translateY(-1px);
+}

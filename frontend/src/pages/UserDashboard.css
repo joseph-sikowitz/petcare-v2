@@ -1,0 +1,19 @@
+/*
+  Author: Joseph Sikowitz
+  November 2026
+
+  UserProfile styling
+*/
+
+div.dashboard-page {
+  display: flex;
+  flex-direction: column;
+}
+
+div.dashboard-page > h1 {
+  text-align: center;
+}
+
+div.dashboard-page > p {
+  text-align: center;
+}
