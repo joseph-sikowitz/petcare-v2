@@ -12,12 +12,34 @@ const db = database();
 
 /*
   READ: Retrieve all appointments for a specific user by their
-  userId.
-  Added by Joe, 12/2/26
+  userId and find the associated pet and service.
+  Added by Joe, 12/4/26
 */
 export async function getAppointmentsByUserId(userId) {
   const collection = await db.getCollection("appointments");
-  return collection.find({ user_id: new ObjectId(userId) }).toArray();
+  return await collection
+    .aggregate([
+      { $match: { user_id: new ObjectId(userId) } },
+      {
+        $lookup: {
+          from: "pets",
+          localField: "pet_id",
+          foreignField: "_id",
+          as: "pet",
+        },
+      },
+      {
+        $lookup: {
+          from: "services",
+          localField: "service_id",
+          foreignField: "_id",
+          as: "service",
+        },
+      },
+      { $unwind: { path: "$pet", preserveNullAndEmptyArrays: true } },
+      { $unwind: { path: "$service", preserveNullAndEmptyArrays: true } },
+    ])
+    .toArray();
 }
 
 /*

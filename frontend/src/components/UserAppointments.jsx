@@ -22,6 +22,7 @@ export default function UserAppointments() {
           const res = await fetch(`${APPOINTMENTS_API}/${user._id}`);
           if (!res.ok) throw new Error("Bad response");
           const data = await res.json();
+          console.log(data);
           setAppointments(data);
         } catch (error) {
           console.error("Failed to fetch appointments: ", error);
@@ -29,13 +30,12 @@ export default function UserAppointments() {
       }
 
       fetchAppointments();
-  }, [user?._id]);
-  
+  }, [user?._id]); 
 
   return (
     <>
     <h2>Appointments</h2>
-    <div>{appointments.length > 0 ? appointments[3].notes : "No appointments found"}</div>
+    <div>{appointments.length > 0 ? appointments[0].pet_name : "No appointments found"}</div>
     </>
   );
 }

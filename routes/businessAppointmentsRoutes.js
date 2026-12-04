@@ -95,7 +95,6 @@ router.get(
   async (req, res) => {
     try {
       const { userId } = req.params;
-      console.log(userId);
 
       if (!/^[0-9a-fA-F]{24}$/.test(userId)) {
         return res.status(400).json({ error: "Invalid customer ID" });
