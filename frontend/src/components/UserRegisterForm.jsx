@@ -150,7 +150,9 @@ export default function UserRegisterForm() {
               type="text"
               placeholder="Enter business name"
             />
-          </div>)}
+            <p>Only register as a business if you will be using the app as a business owner.</p>
+          </div>
+          )}
 
           <div className="userregister-form-actions">
             <button
