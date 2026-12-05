@@ -61,7 +61,7 @@ export default function UserAppointments() {
             {appointments.length === 0 ? (
               <tr>
                 <td colSpan="5" className="appt-empty">
-                  No pets found for your account.
+                  No appointments found for your account.
                 </td>
               </tr>
             ) : (
