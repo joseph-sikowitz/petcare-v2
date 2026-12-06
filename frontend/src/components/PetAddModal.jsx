@@ -96,14 +96,22 @@ export default function PetAddModal({ title, message, onCancel, setPets }) {
 
             <div className="modal-field">
               <label htmlFor="species">Species</label>
-              <input
-                id="species"
-                name="species"
-                type="text"
-                value={formData.species}
-                onChange={handleChange}
-                required
-              />
+              <select id="species" name="species" defaultValue="" required onClick={handleChange}>
+                <option value="" disabled> -- choose a species -- </option>
+                <option value="Amphibian">Amphibian</option>
+                <option value="Bird">Bird</option>
+                <option value="Cat">Cat</option>
+                <option value="Dog">Dog</option>
+                <option value="Ferret">Ferret</option>
+                <option value="Fish">Fish</option>
+                <option value="Gerbil">Gerbil</option>
+                <option value="Guinea Pig">Guinea Pig</option>
+                <option value="Hamster">Hamster</option>
+                <option value="Rabbit">Rabbit</option>
+                <option value="Reptile">Reptile</option>
+                <option value="Rodent">Rodent (Rat/Mouse)</option>
+                <option value="Other">Other</option>
+              </select>
             </div>
 
             <div className="modal-field">
