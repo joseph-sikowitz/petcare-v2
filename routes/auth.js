@@ -54,7 +54,7 @@ router.post("/register", async (req, res) => {
 
     // Convert owner to boolean
     let boolOwner = false;
-    if (owner === "on") {
+    if (owner === "true") {
       boolOwner = true;
     }
 

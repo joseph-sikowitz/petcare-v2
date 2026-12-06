@@ -5,9 +5,13 @@
   User register form component
 */
 
+import { useState } from "react";
+
 import "./UserRegisterForm.css";
 
 export default function UserRegisterForm() {
+  const [businessVisible, setBusinessVisible] = useState(false);
+
   return (
     <div className="petcare-card userregister-form-card">
       <h2>Register new user</h2>
@@ -55,16 +59,6 @@ export default function UserRegisterForm() {
               type="text"
               placeholder="Enter last name"
               required
-            />
-          </div>
-
-          <div className="userregister-field">
-            <label htmlFor="businessName">Business Name</label>
-            <input
-              id="businessName"
-              name="businessName"
-              type="text"
-              placeholder="Enter business name"
             />
           </div>
 
@@ -140,9 +134,25 @@ export default function UserRegisterForm() {
           </div>
 
           <div className="userregister-field">
-            <label htmlFor="owner">Business owner</label>
-            <input id="owner" name="owner" type="checkbox" />
+            <label htmlFor="owner">User Type</label>
+            <select id="owner" name="owner" onChange={e => setBusinessVisible(e.target.value)}>
+              <option value="false">Customer</option>
+              <option value="true">Owner</option>
+            </select>
           </div>
+
+          {businessVisible === 'true' && (
+          <div className="userregister-field">
+            <label htmlFor="businessName">Business Name</label>
+            <input
+              id="businessName"
+              name="businessName"
+              type="text"
+              placeholder="Enter business name"
+            />
+            <p>Only register as a business if you will be using the app as a business owner.</p>
+          </div>
+          )}
 
           <div className="userregister-form-actions">
             <button

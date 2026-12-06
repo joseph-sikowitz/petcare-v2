@@ -1,0 +1,101 @@
+/*
+  Author: Joseph Sikowitz
+  December 2026
+
+  Appointments CSS
+*/
+
+.appt-table-card {
+  padding: 16px;
+  margin-top: 30px;
+}
+
+.appt-table-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.appt-table-heading h2 {
+  margin: 0;
+}
+
+.appt-table-heading span {
+  color: #666;
+  font-size: 14px;
+}
+
+.appt-table-wrapper {
+  width: 100%;
+  max-width: 100%;
+  align-self: stretch;
+  display: grid;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.appt-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: center;
+  table-layout: auto;
+}
+
+.appt-table th {
+  background-color: #e7f3fa;
+  color: #23546f;
+  padding: 14px 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  word-break: break-word;
+  overflow-wrap: break-word;
+  white-space: normal;
+}
+
+.appt-table td {
+  padding: 14px 12px;
+  border-bottom: 1px solid #eee;
+  vertical-align: middle;
+  word-break: break-word;
+  overflow-wrap: break-word;
+  white-space: normal;
+}
+
+.appt-table tbody tr:hover {
+  background-color: #fff6ef;
+}
+
+td, th {
+  min-width: 8rem;
+}
+
+@media screen and (max-width: 768px) {
+  table,
+  thead,
+  tbody,
+  th,
+  td,
+  tr {
+    display: block;
+  }
+
+  thead tr {
+    position: absolute;
+    top: -9999px;
+    left: -9999px;
+  }
+
+  tr {
+    margin-bottom: 15px;
+    border: 1px solid #ccc;
+  }
+
+  td {
+    position: relative;
+    padding-left: 50%;
+    text-align: right;
+    border-bottom: 1px solid #eee;
+  }
+}

@@ -11,6 +11,38 @@ import { ObjectId } from "mongodb";
 const db = database();
 
 /*
+  READ: Retrieve all appointments for a specific user by their
+  userId and find the associated pet and service.
+  Added by Joe, 12/4/26
+*/
+export async function getAppointmentsByUserId(userId) {
+  const collection = await db.getCollection("appointments");
+  return await collection
+    .aggregate([
+      { $match: { user_id: new ObjectId(userId) } },
+      {
+        $lookup: {
+          from: "pets",
+          localField: "pet_id",
+          foreignField: "_id",
+          as: "pet",
+        },
+      },
+      {
+        $lookup: {
+          from: "services",
+          localField: "service_id",
+          foreignField: "_id",
+          as: "service",
+        },
+      },
+      { $unwind: { path: "$pet", preserveNullAndEmptyArrays: true } },
+      { $unwind: { path: "$service", preserveNullAndEmptyArrays: true } },
+    ])
+    .toArray();
+}
+
+/*
   READ: Retrieve appointments for a selected date and optional status
   including customer, pet and service details.
 */

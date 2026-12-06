@@ -13,6 +13,7 @@ import {
   deleteAppointment,
   searchCustomers,
   getPetsByCustomer,
+  getAppointmentsByUserId,
 } from "../database/businessAppointmentsModel.js";
 import { isAuthenticated } from "../middleware/auth.js";
 
@@ -82,6 +83,30 @@ router.get(
     } catch (error) {
       console.error("Error searching customers:", error);
       return res.status(500).json({ error: "Failed to search customers" });
+    }
+  }
+);
+
+// READ: Retreive appointments by customer ID
+// Added by Joe, 12/2/26
+router.get(
+  "/business/appointments/customers/:userId",
+  isAuthenticated,
+  async (req, res) => {
+    try {
+      const { userId } = req.params;
+
+      if (!/^[0-9a-fA-F]{24}$/.test(userId)) {
+        return res.status(400).json({ error: "Invalid customer ID" });
+      }
+
+      const appointments = await getAppointmentsByUserId(userId);
+      return res.json(appointments);
+    } catch (error) {
+      console.error("Error retrieving appointments by customer ID:", error);
+      return res
+        .status(500)
+        .json({ error: "Failed to retrieve appointments by customer ID" });
     }
   }
 );
