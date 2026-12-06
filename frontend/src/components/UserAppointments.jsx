@@ -39,6 +39,10 @@ export default function UserAppointments() {
     p.pet?.name?.toLowerCase().includes(appointmentSearch?.toLowerCase()),
   );
 
+  function getStatusHTML(status) {
+    return (<td className={`appt-status appt-status-${status}`}>{status}</td>)
+  }
+
   return (
     <div className="appt-table-card">
       <h2>Appointments</h2>
@@ -82,7 +86,7 @@ export default function UserAppointments() {
                         })
                       : "Unknown"}
                   </td>
-                  <td>{appt.status}</td>
+                  { getStatusHTML(appt.status) }
                   <td>{appt.notes}</td>
                 </tr>
               ))

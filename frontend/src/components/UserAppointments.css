@@ -71,6 +71,32 @@ td, th {
   min-width: 8rem;
 }
 
+.appt-status {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  margin-top: 1rem;
+  text-align: center;
+}
+
+.appt-status-scheduled {
+  background-color: #e7f6ec;
+  color: #246b40;
+}
+
+.appt-status-completed {
+  background-color: #f2f2f2;
+  color: #666;
+}
+
+.appt-status-cancelled {
+  background-color: #fce5dc;
+  color: #a33b24;
+}
+
 @media screen and (max-width: 768px) {
   table,
   thead,
