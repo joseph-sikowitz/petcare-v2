@@ -20,6 +20,6 @@ export default function AppointmentSearch({ appointmentSearch, setAppointmentSea
 }
 
 AppointmentSearch.propTypes = {
-  petSearch: PropTypes.string.isRequired,
-  setPetSearch: PropTypes.func.isRequired,
+  appointmentSearchSearch: PropTypes.string.isRequired,
+  setAppointmentSearch: PropTypes.func.isRequired,
 };
