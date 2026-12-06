@@ -115,6 +115,7 @@ export default function UserEditModal({ title, message, onCancel }) {
               />
             </div>
 
+            {Boolean(user.owner) && (
             <div className="modal-field">
               <label htmlFor="businessName">Business Name</label>
               <input
@@ -125,6 +126,7 @@ export default function UserEditModal({ title, message, onCancel }) {
                 onChange={handleChange}
               />
             </div>
+            )}
 
             <div className="modal-field">
               <label htmlFor="addressLine1">Address Line 1</label>
@@ -208,6 +210,7 @@ export default function UserEditModal({ title, message, onCancel }) {
               />
             </div>
 
+            {/*
             <div className="modal-field">
               <label htmlFor="owner">Business owner</label>
               <input
@@ -218,6 +221,7 @@ export default function UserEditModal({ title, message, onCancel }) {
                 onChange={handleChange}
               />
             </div>
+            */}
           </div>
           {showError && <ErrorMessage msg={{ msg: showError }} />}
           <div className="modal-actions">
