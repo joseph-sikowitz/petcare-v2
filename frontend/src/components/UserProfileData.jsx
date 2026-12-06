@@ -63,7 +63,7 @@ export default function UserProfileData() {
 
   return (
     <div className="petcare-card profile-card">
-      <h2>Profile</h2>
+      <h2>Personal Data</h2>
       <p>Username: {user.username}</p>
       <p>
         Name: {user.firstName} {user.lastName}
