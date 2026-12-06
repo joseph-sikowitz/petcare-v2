@@ -11,7 +11,7 @@ export default function AppointmentSearch({ appointmentSearch, setAppointmentSea
   return (
     <input
       type="search"
-      placeholder="Search appointments by name..."
+      placeholder="Search appointments by pet name..."
       value={appointmentSearch}
       onChange={(event) => setAppointmentSearch(event.target.value)}
       aria-label="Search appointments"
