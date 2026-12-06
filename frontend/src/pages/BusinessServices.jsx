@@ -5,7 +5,8 @@
   Business Services - Business Services Page
 */
 
-import { useEffect, useState } from "react";
+// Improvement 1: Modal focus management
+import { useEffect, useRef, useState } from "react";
 import { Navigate } from "react-router";
 import { useUser } from "../context/UserContext.jsx";
 import BusinessServiceForm from "../components/BusinessServiceForm.jsx";
@@ -29,9 +30,14 @@ function BusinessServices() {
   const [message, setMessage] = useState("");
   const [formData, setFormData] = useState({ ...emptyForm });
   const [editingId, setEditingId] = useState(null);
+  const [editingServiceName, setEditingServiceName] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [saving, setSaving] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
+  // Improvement 1: References for modal accessibility
+  const modalRef = useRef(null);
+  const nameInputRef = useRef(null);
+  const editButtonRef = useRef(null);
 
   async function fetchServices() {
     try {
@@ -63,6 +69,77 @@ function BusinessServices() {
     loadServices();
   }, []);
 
+  // Improvement 1: Manage keyboard focus and page scrolling
+  useEffect(() => {
+    if (!showForm || editingId === null) {
+      return;
+    }
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    // Improvement 1: Focus the Service Name input only on modal opening
+    if (!modalRef.current?.contains(document.activeElement)) {
+      nameInputRef.current?.focus();
+    }
+
+    function handleKeyDown(event) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+
+        if (!saving) {
+          handleCancel();
+        }
+        return;
+      }
+
+      if (event.key !== "Tab" || !modalRef.current) {
+        return;
+      }
+
+      const focusableElements = Array.from(
+        modalRef.current.querySelectorAll(
+          "button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), a[href]",
+        ),
+      );
+
+      if (focusableElements.length === 0) {
+        event.preventDefault();
+        modalRef.current.focus();
+        return;
+      }
+
+      const first = focusableElements[0];
+      const last = focusableElements[focusableElements.length - 1];
+
+      if (!modalRef.current.contains(document.activeElement)) {
+        event.preventDefault();
+        first.focus();
+      } else if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [showForm, editingId, saving]);
+
+  // Improvement 1: Restore focus after the Edit modal closes
+  useEffect(() => {
+    if (!showForm && editButtonRef.current) {
+      editButtonRef.current.focus();
+      editButtonRef.current = null;
+    }
+  }, [showForm]);
+
   function handleAdd() {
     setEditingId(null);
     setFormData({ ...emptyForm });
@@ -72,7 +149,12 @@ function BusinessServices() {
   }
 
   function handleEdit(service) {
+    // Improvement 1: Remember the Edit button for focus restoration
+    editButtonRef.current = document.activeElement;
+
     setEditingId(service._id);
+    setEditingServiceName(service.name);
+
     setFormData({
       name: service.name,
       description: service.description,
@@ -80,6 +162,7 @@ function BusinessServices() {
       durationMinutes: String(service.durationMinutes),
       isActive: service.isActive,
     });
+
     setShowForm(true);
     setError("");
     setMessage("");
@@ -88,6 +171,7 @@ function BusinessServices() {
   function handleCancel() {
     setShowForm(false);
     setEditingId(null);
+    setEditingServiceName("");
     setFormData({ ...emptyForm });
   }
 
@@ -221,7 +305,8 @@ function BusinessServices() {
         </button>
       </div>
 
-      {error && (
+      {/* Improvement 1: Show errors outside the modal only */}
+      {error && editingId === null && (
         <p className="services-alert services-error" role="alert">
           {error}
         </p>
@@ -232,7 +317,8 @@ function BusinessServices() {
         </p>
       )}
 
-      {showForm && (
+      {/* Improvement 1: Add Service stays inline */}
+      {showForm && editingId === null && (
         <BusinessServiceForm
           editingId={editingId}
           formData={formData}
@@ -241,6 +327,38 @@ function BusinessServices() {
           onSubmit={handleSubmit}
           onCancel={handleCancel}
         />
+      )}
+
+      {/* Improvement 1: Accessible Edit Service modal */}
+      {showForm && editingId !== null && (
+        <div className="services-modal-backdrop">
+          <div
+            ref={modalRef}
+            className="services-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="edit-service-title"
+            tabIndex={-1}
+          >
+            <BusinessServiceForm
+              ref={nameInputRef}
+              editingId={editingId}
+              editingServiceName={editingServiceName}
+              formData={formData}
+              saving={saving}
+              onChange={handleChange}
+              onSubmit={handleSubmit}
+              onCancel={handleCancel}
+            />
+
+            {/* Improvement 1: Display validation and server errors inside modal */}
+            {error && (
+              <p className="services-alert services-error" role="alert">
+                {error}
+              </p>
+            )}
+          </div>
+        </div>
       )}
 
       <BusinessServiceTable

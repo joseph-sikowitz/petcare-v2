@@ -5,26 +5,37 @@
   Business Service Form
 */
 
+// Improvement 1: Allow the modal to focus the Service Name field
+import { forwardRef } from "react";
 import PropTypes from "prop-types";
 import "./BusinessServiceForm.css";
 
-function BusinessServiceForm({
-  editingId,
-  formData,
-  saving,
-  onChange,
-  onSubmit,
-  onCancel,
-}) {
+// Improvement 1: Forward a ref to the Service Name input
+const BusinessServiceForm = forwardRef(function BusinessServiceForm(
+  {
+    editingId,
+    editingServiceName,
+    formData,
+    saving,
+    onChange,
+    onSubmit,
+    onCancel,
+  },
+  nameInputRef,
+) {
   return (
     <div className="services-form-card">
-      <h2>{editingId ? "Edit Service" : "Add New Service"}</h2>
+      {/* Improvement 1: Keep the original service name in the modal heading */}
+      <h2 id={editingId ? "edit-service-title" : undefined}>
+        {editingId ? `Edit Service: ${editingServiceName}` : "Add New Service"}
+      </h2>
 
       <form onSubmit={onSubmit}>
         <div className="services-form-grid">
           <div className="services-field">
             <label htmlFor="service-name">Service Name</label>
             <input
+              ref={nameInputRef}
               id="service-name"
               name="name"
               type="text"
@@ -113,10 +124,11 @@ function BusinessServiceForm({
       </form>
     </div>
   );
-}
+});
 
 BusinessServiceForm.propTypes = {
   editingId: PropTypes.string,
+  editingServiceName: PropTypes.string,
   formData: PropTypes.shape({
     name: PropTypes.string.isRequired,
     price: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,

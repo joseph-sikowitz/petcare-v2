@@ -5,7 +5,8 @@
   Business Appointments - Manage Appointments Page
 */
 
-import { useEffect, useState } from "react";
+// Improvement 2: Add refs for modal accessibility
+import { useEffect, useRef, useState } from "react";
 import { Navigate } from "react-router";
 import { useUser } from "../context/UserContext.jsx";
 import BusinessAppointmentForm from "../components/BusinessAppointmentForm.jsx";
@@ -60,6 +61,10 @@ function BusinessAppointments() {
   const [saving, setSaving] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
   const [updatingId, setUpdatingId] = useState(null);
+  // Improvement 2: Modal heading and keyboard focus references
+  const [editingCustomerName, setEditingCustomerName] = useState("");
+  const modalRef = useRef(null);
+  const editButtonRef = useRef(null);
 
   async function fetchAppointments(
     date = selectedDate,
@@ -163,6 +168,79 @@ function BusinessAppointments() {
     loadServices();
   }, []);
 
+  // Improvement 2: Manage modal keyboard focus and page scrolling
+  useEffect(() => {
+    if (!showForm || editingId === null) {
+      return;
+    }
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    // Improvement 2: Focus the modal heading when it opens
+    if (!modalRef.current?.contains(document.activeElement)) {
+      modalRef.current?.querySelector("#edit-appointment-title")?.focus();
+    }
+
+    function handleKeyDown(event) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+
+        if (!saving) {
+          handleCancel();
+        }
+        return;
+      }
+
+      if (event.key !== "Tab" || !modalRef.current) {
+        return;
+      }
+
+      const focusableElements = Array.from(
+        modalRef.current.querySelectorAll(
+          "button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), a[href]",
+        ),
+      ).filter((element) => element.getClientRects().length > 0);
+
+      if (focusableElements.length === 0) {
+        event.preventDefault();
+        modalRef.current.focus();
+        return;
+      }
+
+      const first = focusableElements[0];
+      const last = focusableElements[focusableElements.length - 1];
+
+      if (!modalRef.current.contains(document.activeElement)) {
+        event.preventDefault();
+        first.focus();
+      } else if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [showForm, editingId, saving]);
+
+  // Improvement 2: Return focus to the original Edit button
+  useEffect(() => {
+    if (!showForm && editButtonRef.current) {
+      if (editButtonRef.current.isConnected) {
+        editButtonRef.current.focus();
+      }
+      editButtonRef.current = null;
+    }
+  }, [showForm]);
+
   function handleAdd() {
     setEditingId(null);
     setFormData({
@@ -175,8 +253,11 @@ function BusinessAppointments() {
   }
 
   function handleEdit(appointment) {
-    const startTime = new Date(appointment.startTime);
+    // Improvement 2: Remember the Edit button and original customer name
+    editButtonRef.current = document.activeElement;
+    setEditingCustomerName(appointment.customerName || "Unknown customer");
 
+    const startTime = new Date(appointment.startTime);
     const year = startTime.getFullYear();
     const month = String(startTime.getMonth() + 1).padStart(2, "0");
     const day = String(startTime.getDate()).padStart(2, "0");
@@ -202,6 +283,7 @@ function BusinessAppointments() {
   function handleCancel() {
     setShowForm(false);
     setEditingId(null);
+    setEditingCustomerName("");
     setFormData({ ...emptyForm });
   }
 
@@ -392,7 +474,8 @@ function BusinessAppointments() {
         </button>
       </div>
 
-      {error && (
+      {/* Improvement 2: Show page errors outside the Edit modal */}
+      {error && editingId === null && (
         <p className="appointments-alert appointments-error" role="alert">
           {error}
         </p>
@@ -404,21 +487,52 @@ function BusinessAppointments() {
         </p>
       )}
 
-      {showForm && (
+      {/* Improvement 2: New Appointment remains inline */}
+      {showForm && editingId === null && (
         <BusinessAppointmentForm
-          key={editingId || "new"}
+          key="new"
           editingId={editingId}
           formData={formData}
-          customerName={
-            appointments.find((appointment) => appointment._id === editingId)
-              ?.customerName || ""
-          }
+          customerName=""
           services={services}
           saving={saving}
           onChange={handleChange}
           onSubmit={handleSubmit}
           onCancel={handleCancel}
         />
+      )}
+
+      {/* Improvement 2: Accessible Edit Appointment modal */}
+      {showForm && editingId !== null && (
+        <div className="appointments-modal-backdrop">
+          <div
+            ref={modalRef}
+            className="appointments-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="edit-appointment-title"
+            tabIndex={-1}
+          >
+            <BusinessAppointmentForm
+              key={editingId}
+              editingId={editingId}
+              formData={formData}
+              customerName={editingCustomerName}
+              services={services}
+              saving={saving}
+              onChange={handleChange}
+              onSubmit={handleSubmit}
+              onCancel={handleCancel}
+            />
+
+            {/* Improvement 2: Display editing errors inside the modal */}
+            {error && (
+              <p className="appointments-alert appointments-error" role="alert">
+                {error}
+              </p>
+            )}
+          </div>
+        </div>
       )}
 
       <div className="appointments-filters">

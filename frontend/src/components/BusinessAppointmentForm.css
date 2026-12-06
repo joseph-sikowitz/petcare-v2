@@ -103,3 +103,10 @@
     padding: 16px;
   }
 }
+
+/* Improvement 2: Visually identify read-only customer field */
+#appointment-customer[readonly] {
+  background-color: #f2f4f6;
+  color: #555;
+  cursor: default;
+}
