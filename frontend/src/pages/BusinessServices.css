@@ -44,8 +44,9 @@
   cursor: not-allowed;
 }
 
+/* Improvement 1: Improve primary button contrast for WCAG AA */
 .services-btn-primary {
-  background-color: #367fa6;
+  background-color: #2d6f94;
   color: white;
 }
 
@@ -88,3 +89,66 @@
     align-items: flex-start;
   }
 }
+
+
+/* Edit Service Modal */
+
+.services-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background-color: rgba(0, 0, 0, 0.55);
+}
+
+.services-modal {
+  width: 100%;
+  max-width: 650px;
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  background-color: white;
+  border-radius: 12px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+}
+
+/* Improvement 1: Remove unnecessary card spacing inside the modal */
+.services-modal .services-form-card {
+  margin-bottom: 0;
+  border: none;
+  box-shadow: none;
+}
+
+/* Improvement 1: Mobile responsiveness */
+@media (max-width: 768px) {
+  .services-modal-backdrop {
+    padding: 12px;
+  }
+
+  .services-modal {
+    max-width: 100%;
+    max-height: calc(100dvh - 24px);
+    border-radius: 10px;
+  }
+
+  .services-modal .services-form-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .services-modal .services-form-card {
+    padding: 16px;
+  }
+
+  .services-modal .services-form-actions {
+    flex-direction: column-reverse;
+    gap: 10px;
+  }
+
+  .services-modal .services-form-actions button {
+    width: 100%;
+  }
+}
+

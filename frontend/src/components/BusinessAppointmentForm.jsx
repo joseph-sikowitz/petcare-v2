@@ -5,10 +5,12 @@
   Business Appointments - Create and Edit Form
 */
 
+// Improvement 2: Modal heading receives initial focus
 import { useEffect, useState } from "react";
 import PropTypes from "prop-types";
 import "./BusinessAppointmentForm.css";
 
+// Improvement 2: Appointment form with a focusable modal heading
 function BusinessAppointmentForm({
   editingId,
   formData,
@@ -141,24 +143,32 @@ function BusinessAppointmentForm({
 
   return (
     <div className="appointments-form-card">
-      <h2>{editingId ? "Edit Appointment" : "New Appointment"}</h2>
+      {/* Improvement 2: Make modal heading programmatically focusable */}
+      <h2
+        id={editingId ? "edit-appointment-title" : undefined}
+        tabIndex={editingId ? -1 : undefined}
+      >
+        {editingId ? `Edit Appointment: ${customerName}` : "New Appointment"}
+      </h2>
 
       <form onSubmit={onSubmit}>
         <div className="appointments-form-grid">
           <div className="appointments-field">
             <label htmlFor="appointment-customer">Customer</label>
+            {/* Improvement 2: Prevent changing the customer when editing */}
             <input
               id="appointment-customer"
               type="text"
               value={customerSearch}
               onChange={handleCustomerSearch}
               onFocus={() => {
-                if (!formData.user_id && customerSearch.trim()) {
+                if (!editingId && !formData.user_id && customerSearch.trim()) {
                   setShowResults(true);
                 }
               }}
               placeholder="Search by customer name"
               autoComplete="off"
+              readOnly={Boolean(editingId)}
               required
             />
 
