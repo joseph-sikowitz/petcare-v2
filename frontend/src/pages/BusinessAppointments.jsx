@@ -16,6 +16,31 @@ import "./BusinessAppointments.css";
 const API_URL = "/api/business/appointments";
 const SERVICES_URL = "/api/business/services";
 
+// Improvement 3: Build appointment queries using independent filters.
+function buildAppointmentParams(date, status, search, allDates) {
+  const params = new URLSearchParams();
+
+  if (allDates) {
+    params.set("allDates", "true");
+  } else {
+    params.set("date", date);
+
+    const range = getDateRange(date);
+    params.set("startTime", range.startTime);
+    params.set("endTime", range.endTime);
+  }
+
+  if (status) {
+    params.set("status", status);
+  }
+
+  if (search.trim()) {
+    params.set("search", search.trim());
+  }
+
+  return params;
+}
+
 function getToday() {
   const today = new Date();
   const year = today.getFullYear();
@@ -52,6 +77,14 @@ function BusinessAppointments() {
   const [services, setServices] = useState([]);
   const [selectedDate, setSelectedDate] = useState(getToday());
   const [selectedStatus, setSelectedStatus] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
+  const [allDates, setAllDates] = useState(false);
+  // Improvement 3: Customer and pet autocomplete.
+  const [suggestions, setSuggestions] = useState([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [activeSuggestion, setActiveSuggestion] = useState(-1);
+  const [suggestionsLoading, setSuggestionsLoading] = useState(false);
+  const [suggestionError, setSuggestionError] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -66,20 +99,17 @@ function BusinessAppointments() {
   const modalRef = useRef(null);
   const editButtonRef = useRef(null);
 
-  async function fetchAppointments(
-    date = selectedDate,
-    status = selectedStatus,
-  ) {
+  // Improvement 3: Refresh appointments using the current filters.
+  async function fetchAppointments() {
     try {
       setError("");
 
-      const params = new URLSearchParams({
-        date,
-        ...getDateRange(date),
-      });
-      if (status) {
-        params.set("status", status);
-      }
+      const params = buildAppointmentParams(
+        selectedDate,
+        selectedStatus,
+        searchTerm,
+        allDates,
+      );
 
       const response = await fetch(`${API_URL}?${params}`);
 
@@ -123,20 +153,22 @@ function BusinessAppointments() {
     }
   }
 
-  // Fetch appointments whenever the selected date or status changes.
+  // Improvement 3: Fetch whenever search, date or status changes.
   useEffect(() => {
+    const controller = new AbortController();
+
     async function loadAppointments() {
       try {
-        const params = new URLSearchParams({
-          date: selectedDate,
-          ...getDateRange(selectedDate),
+        const params = buildAppointmentParams(
+          selectedDate,
+          selectedStatus,
+          searchTerm,
+          allDates,
+        );
+
+        const response = await fetch(`${API_URL}?${params}`, {
+          signal: controller.signal,
         });
-
-        if (selectedStatus) {
-          params.set("status", selectedStatus);
-        }
-
-        const response = await fetch(`${API_URL}?${params}`);
 
         if (!response.ok) {
           throw new Error("Failed to fetch appointments.");
@@ -149,15 +181,72 @@ function BusinessAppointments() {
         }
 
         setAppointments(data);
+        setError("");
       } catch (err) {
-        setError(err.message);
+        if (!controller.signal.aborted) {
+          setError(err.message);
+        }
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       }
     }
 
     loadAppointments();
-  }, [selectedDate, selectedStatus]);
+
+    // Prevent outdated search results from replacing newer results.
+    return () => controller.abort();
+  }, [selectedDate, selectedStatus, searchTerm, allDates]);
+
+    // Improvement 3: Retrieve autocomplete suggestions after typing pauses.
+  useEffect(() => {
+    if (!searchTerm.trim()) {
+      return;
+    }
+
+    const controller = new AbortController();
+
+    const timeout = setTimeout(async () => {
+      try {
+        const params = new URLSearchParams({
+          search: searchTerm.trim()
+        });
+
+        const response = await fetch(
+          `${API_URL}/suggestions?${params}`,
+          { signal: controller.signal }
+        );
+
+        if (!response.ok) {
+          throw new Error("Failed to load suggestions.");
+        }
+
+        const data = await response.json();
+
+        if (!Array.isArray(data)) {
+          throw new Error("Invalid suggestions response.");
+        }
+
+        setSuggestions(data);
+        setSuggestionError(false);
+      } catch {
+        if (!controller.signal.aborted) {
+          setSuggestions([]);
+          setSuggestionError(true);
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setSuggestionsLoading(false);
+        }
+      }
+    }, 250);
+
+    return () => {
+      clearTimeout(timeout);
+      controller.abort();
+    };
+  }, [searchTerm]);
 
   // Load available services when the page opens.
   useEffect(() => {
@@ -240,6 +329,60 @@ function BusinessAppointments() {
       editButtonRef.current = null;
     }
   }, [showForm]);
+
+    // Improvement 3: Choose an autocomplete suggestion.
+  function handleSelectSuggestion(suggestion) {
+    setSearchTerm(suggestion.name);
+    setSuggestions([]);
+    setShowSuggestions(false);
+    setActiveSuggestion(-1);
+    setSuggestionError(false);
+  }
+
+  // Improvement 3: Support keyboard navigation in autocomplete.
+  function handleSearchKeyDown(event) {
+    if (event.key === "Escape") {
+      setShowSuggestions(false);
+      setActiveSuggestion(-1);
+      return;
+    }
+
+    if (!showSuggestions || suggestions.length === 0) {
+      return;
+    }
+
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+
+      setActiveSuggestion((previous) =>
+        previous < suggestions.length - 1 ? previous + 1 : 0
+      );
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+
+      setActiveSuggestion((previous) =>
+        previous > 0 ? previous - 1 : suggestions.length - 1
+      );
+    } else if (event.key === "Enter" && activeSuggestion >= 0) {
+      event.preventDefault();
+      handleSelectSuggestion(suggestions[activeSuggestion]);
+    }
+  }
+  
+  // Improvement 3: Restore the default appointment filters.
+  function handleResetFilters() {
+    setSearchTerm("");
+    setSelectedDate(getToday());
+    setSelectedStatus("");
+    setAllDates(false);
+
+    // Improvement 3: Also reset autocomplete.
+    setSuggestions([]);
+    setShowSuggestions(false);
+    setActiveSuggestion(-1);
+    setSuggestionsLoading(false);
+    setSuggestionError(false);
+  }
 
   function handleAdd() {
     setEditingId(null);
@@ -535,22 +678,139 @@ function BusinessAppointments() {
         </div>
       )}
 
+      {/* Improvement 3: Search appointments with independent filters */}
       <div className="appointments-filters">
-        <div className="appointments-field">
-          <label htmlFor="appointments-filter-date">Date</label>
-          <input
-            id="appointments-filter-date"
-            type="date"
-            value={selectedDate}
-            onChange={(event) => {
-              if (event.target.value) {
-                setSelectedDate(event.target.value);
+        {/* Improvement 3: Customer and pet autocomplete */}
+        <div className="appointments-field appointments-search-field">
+          <label htmlFor="appointments-filter-search">
+            Search Customer or Pet
+          </label>
+
+          <div
+            className="appointments-autocomplete"
+            onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget)) {
+                setShowSuggestions(false);
+                setActiveSuggestion(-1);
               }
             }}
-          />
+          >
+            <input
+              id="appointments-filter-search"
+              type="search"
+              placeholder="Enter customer or pet name"
+              value={searchTerm}
+              maxLength={100}
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded={showSuggestions && suggestions.length > 0}
+              aria-controls="appointments-suggestions"
+              aria-activedescendant={
+                showSuggestions && activeSuggestion >= 0
+                  ? `appointment-suggestion-${activeSuggestion}`
+                  : undefined
+              }
+              onFocus={() => setShowSuggestions(true)}
+              onChange={(event) => {
+                const value = event.target.value;
+
+                setSearchTerm(value);
+                setSuggestions([]);
+                setShowSuggestions(true);
+                setActiveSuggestion(-1);
+                setSuggestionsLoading(Boolean(value.trim()));
+                setSuggestionError(false);
+              }}
+              onKeyDown={handleSearchKeyDown}
+            />
+
+            {showSuggestions && searchTerm.trim() && (
+              <div className="appointments-suggestions-panel">
+                {suggestionsLoading ? (
+                  <p className="appointments-suggestions-message">
+                    Searching...
+                  </p>
+                ) : suggestionError ? (
+                  <p className="appointments-suggestions-message" role="status">
+                    Suggestions unavailable. You can still search by typing.
+                  </p>
+                ) : suggestions.length > 0 ? (
+                  <ul
+                    id="appointments-suggestions"
+                    className="appointments-suggestions-list"
+                    role="listbox"
+                    aria-label="Customer and pet suggestions"
+                  >
+                    {suggestions.map((suggestion, index) => (
+                      <li
+                        key={suggestion.id}
+                        id={`appointment-suggestion-${index}`}
+                        role="option"
+                        aria-selected={activeSuggestion === index}
+                        className={
+                          activeSuggestion === index
+                            ? "appointments-suggestion-active"
+                            : ""
+                        }
+                      >
+                        <button
+                          type="button"
+                          tabIndex={-1}
+                          onMouseDown={(event) => event.preventDefault()}
+                          onClick={() => handleSelectSuggestion(suggestion)}
+                        >
+                          <span>{suggestion.name}</span>
+                          <span className="appointments-suggestion-type">
+                            {suggestion.type}
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="appointments-suggestions-message">
+                    No matching customers or pets.
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
         </div>
 
-        <div className="appointments-field">
+        <div className="appointments-field appointments-date-field">
+          <label htmlFor="appointments-filter-date">Date</label>
+
+          {allDates ? (
+            <input
+              id="appointments-filter-date"
+              type="text"
+              value="All Dates"
+              disabled
+            />
+          ) : (
+            <input
+              id="appointments-filter-date"
+              type="date"
+              value={selectedDate}
+              onChange={(event) => {
+                if (event.target.value) {
+                  setSelectedDate(event.target.value);
+                }
+              }}
+            />
+          )}
+
+          <label className="appointments-all-dates">
+            <input
+              type="checkbox"
+              checked={allDates}
+              onChange={(event) => setAllDates(event.target.checked)}
+            />
+            <span>All Dates</span>
+          </label>
+        </div>
+
+        <div className="appointments-field appointments-status-field">
           <label htmlFor="appointments-filter-status">Status</label>
           <select
             id="appointments-filter-status"
@@ -563,6 +823,14 @@ function BusinessAppointments() {
             <option value="cancelled">Cancelled</option>
           </select>
         </div>
+
+        <button
+          className="appointments-btn appointments-btn-secondary appointments-reset-btn"
+          type="button"
+          onClick={handleResetFilters}
+        >
+          Reset Filters
+        </button>
       </div>
 
       <BusinessAppointmentTable
