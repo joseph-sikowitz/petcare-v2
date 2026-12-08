@@ -63,9 +63,7 @@ export async function postPet(newPet) {
     user_id = null,
   } = newPet;
 
-  const today = new Date();
-  today.setUTCHours(0, 0, 0, 0);
-  const isoDate = birthdate ? new Date(birthdate) : today;
+  const isoDate = birthdate ? new Date(birthdate) : "None provided";
 
   const petToAdd = {
     name: name,
@@ -96,7 +94,9 @@ export async function putPet(id, body) {
   } = body;
 
   let isoDate = birthdate;
-  if (isoDate != null) {
+  if (isoDate === "") {
+    isoDate = "None provided";
+  } else if (isoDate != null) {
     isoDate = new Date(isoDate);
   }
 

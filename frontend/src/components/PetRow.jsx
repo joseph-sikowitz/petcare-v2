@@ -30,11 +30,11 @@ export default function PetRow({ pet, onDelete, setPets }) {
       <td>{breed || "None"}</td>
       <td>{medicines.length > 0 ? medicines.join(", ") : "None"}</td>
       <td>
-        {birthdate
+        {birthdate != "None provided"
           ? new Date(birthdate).toLocaleDateString(undefined, {
               timeZone: "UTC",
             })
-          : "None"}
+          : birthdate}
       </td>
       <td className="btn-cell">
         <div className="pets-row-actions">
