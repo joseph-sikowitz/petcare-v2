@@ -34,10 +34,17 @@ function BusinessServices() {
   const [showForm, setShowForm] = useState(false);
   const [saving, setSaving] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
+  // Improvement 4: Service filters and autocomplete
+  const [serviceSearch, setServiceSearch] = useState("");
+  const [serviceStatus, setServiceStatus] = useState("all");
+  const [serviceSort, setServiceSort] = useState("name-asc");
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [activeSuggestion, setActiveSuggestion] = useState(-1);
   // Improvement 1: References for modal accessibility
   const modalRef = useRef(null);
   const nameInputRef = useRef(null);
   const editButtonRef = useRef(null);
+  const suggestionsListRef = useRef(null);
 
   async function fetchServices() {
     try {
@@ -273,6 +280,117 @@ function BusinessServices() {
     }
   }
 
+    // Improvement 4: Autocomplete suggestions from existing services
+  const normalizedSearch = serviceSearch.trim().toLowerCase();
+
+  const serviceSuggestions = normalizedSearch
+    ? [...new Set(
+        services
+          .filter((service) =>
+            service.name.toLowerCase().includes(normalizedSearch),
+          )
+          .map((service) => service.name),
+      )].sort((a, b) => a.localeCompare(b)).slice(0, 10)
+    : [];
+
+  // Improvement 4: Filter and sort without changing original services
+  const filteredServices = services
+    .filter((service) => {
+      const matchesName = service.name
+        .toLowerCase()
+        .includes(normalizedSearch);
+
+      const matchesStatus =
+        serviceStatus === "all" ||
+        (serviceStatus === "active" && service.isActive) ||
+        (serviceStatus === "inactive" && !service.isActive);
+
+      return matchesName && matchesStatus;
+    })
+    .sort((a, b) => {
+      switch (serviceSort) {
+        case "name-desc":
+          return b.name.localeCompare(a.name);
+        case "price-asc":
+          return a.price - b.price || a.name.localeCompare(b.name);
+        case "price-desc":
+          return b.price - a.price || a.name.localeCompare(b.name);
+        default:
+          return a.name.localeCompare(b.name);
+      }
+    });
+
+  function handleSelectServiceSuggestion(name) {
+    setServiceSearch(name);
+    setShowSuggestions(false);
+    setActiveSuggestion(-1);
+  }
+
+  function handleServiceSearchKeyDown(event) {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      setShowSuggestions(false);
+      setActiveSuggestion(-1);
+      return;
+    }
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+
+      if (!showSuggestions) {
+        setShowSuggestions(true);
+      }
+
+      if (serviceSuggestions.length === 0) {
+        return;
+      }
+
+      setActiveSuggestion((previous) => {
+        if (event.key === "ArrowDown") {
+          return (previous + 1) % serviceSuggestions.length;
+        }
+
+        return previous <= 0
+          ? serviceSuggestions.length - 1
+          : previous - 1;
+      });
+
+      return;
+    }
+
+    if (
+      event.key === "Enter" &&
+      showSuggestions &&
+      activeSuggestion >= 0 &&
+      activeSuggestion < serviceSuggestions.length
+    ) {
+      event.preventDefault();
+      handleSelectServiceSuggestion(serviceSuggestions[activeSuggestion]);
+    }
+  }
+
+    useEffect(() => {
+    if (!showSuggestions || activeSuggestion < 0) {
+      return;
+    }
+
+    const selectedOption =
+      suggestionsListRef.current?.children[activeSuggestion];
+
+    selectedOption?.scrollIntoView({
+      block: "nearest",
+      behavior: "instant",
+    });
+  }, [activeSuggestion, showSuggestions]);
+
+  function handleResetServiceFilters() {
+    setServiceSearch("");
+    setServiceStatus("all");
+    setServiceSort("name-asc");
+    setShowSuggestions(false);
+    setActiveSuggestion(-1);
+  }
+
   if (user === undefined) {
     return <p>Checking authentication...</p>;
   }
@@ -316,6 +434,148 @@ function BusinessServices() {
           {message}
         </p>
       )}
+
+      {/* Improvement 4: Service search, filter, sort, and autocomplete */}
+      <div
+        className="services-filters"
+        role="group"
+        aria-label="Service filters"
+      >
+        <div className="services-filter-field services-search-field">
+          <label htmlFor="services-search">Search Service Name</label>
+
+          <div className="services-autocomplete">
+            <input
+              id="services-search"
+              type="search"
+              placeholder="Enter service name"
+              value={serviceSearch}
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded={
+                showSuggestions && serviceSuggestions.length > 0
+              }
+              aria-controls={
+                showSuggestions && serviceSuggestions.length > 0
+                  ? "services-suggestions"
+                  : undefined
+              }
+              aria-activedescendant={
+                showSuggestions && activeSuggestion >= 0
+                  ? `service-suggestion-${activeSuggestion}`
+                  : undefined
+              }
+              onChange={(event) => {
+                setServiceSearch(event.target.value);
+                setShowSuggestions(true);
+                setActiveSuggestion(-1);
+              }}
+              onFocus={() => {
+                if (serviceSearch.trim()) {
+                  setShowSuggestions(true);
+                }
+              }}
+              onBlur={(event) => {
+                if (
+                  !event.relatedTarget ||
+                  !event.currentTarget.parentElement.contains(
+                    event.relatedTarget,
+                  )
+                ) {
+                  setShowSuggestions(false);
+                  setActiveSuggestion(-1);
+                }
+              }}
+              onKeyDown={handleServiceSearchKeyDown}
+              autoComplete="off"
+            />
+
+            {showSuggestions && normalizedSearch && (
+              <div
+                className="services-suggestions-panel"
+                tabIndex={-1}
+              >
+                {serviceSuggestions.length > 0 ? (
+                  <ul
+                    ref={suggestionsListRef}
+                    id="services-suggestions"
+                    className="services-suggestions-list"
+                    role="listbox"
+                    aria-label="Matching services"
+                  >
+                    {serviceSuggestions.map((name, index) => (
+                      <li
+                        id={`service-suggestion-${index}`}
+                        key={name}
+                        role="option"
+                        aria-selected={activeSuggestion === index}
+                        className={
+                          activeSuggestion === index
+                            ? "services-suggestion-active"
+                            : ""
+                        }
+                      >
+                        <button
+                          type="button"
+                          tabIndex={-1}
+                          onMouseDown={(event) => event.preventDefault()}
+                          onClick={() =>
+                            handleSelectServiceSuggestion(name)
+                          }
+                        >
+                          <span>{name}</span>
+                          <span className="services-suggestion-type">
+                            Service
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="services-suggestions-empty">
+                    No matching services
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="services-filter-field services-status-field">
+          <label htmlFor="services-status-filter">Status</label>
+          <select
+            id="services-status-filter"
+            value={serviceStatus}
+            onChange={(event) => setServiceStatus(event.target.value)}
+          >
+            <option value="all">All Statuses</option>
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+          </select>
+        </div>
+
+        <div className="services-filter-field services-sort-field">
+          <label htmlFor="services-sort">Sort By</label>
+          <select
+            id="services-sort"
+            value={serviceSort}
+            onChange={(event) => setServiceSort(event.target.value)}
+          >
+            <option value="name-asc">Name: A to Z</option>
+            <option value="name-desc">Name: Z to A</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+          </select>
+        </div>
+
+        <button
+          className="services-btn services-btn-secondary services-reset-btn"
+          type="button"
+          onClick={handleResetServiceFilters}
+        >
+          Reset Filters
+        </button>
+      </div>
 
       {/* Improvement 1: Add Service stays inline */}
       {showForm && editingId === null && (
@@ -362,7 +622,8 @@ function BusinessServices() {
       )}
 
       <BusinessServiceTable
-        services={services}
+        services={filteredServices}
+        totalServices={services.length}
         deletingId={deletingId}
         onEdit={handleEdit}
         onDelete={handleDelete}

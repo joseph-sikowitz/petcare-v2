@@ -725,7 +725,9 @@ function BusinessAppointments() {
             />
 
             {showSuggestions && searchTerm.trim() && (
-              <div className="appointments-suggestions-panel">
+              <div
+                className="appointments-suggestions-panel"
+                tabIndex={-1}>
                 {suggestionsLoading ? (
                   <p className="appointments-suggestions-message">
                     Searching...
