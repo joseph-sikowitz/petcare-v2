@@ -48,7 +48,7 @@
 }
 
 .userlogin-btn-primary {
-  background-color: #367fa6;
+  background-color: #347ba1;
   color: white;
 }
 
@@ -56,4 +56,8 @@
   background: var(--color-primary-dark);
   color: #fff;
   transform: translateY(-1px);
+}
+
+.register {
+  color: #347ba1;
 }
