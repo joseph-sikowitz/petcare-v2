@@ -106,13 +106,102 @@
   color: #666;
 }
 
+/* Improvement 5: Mobile appointment cards */
+.appointments-mobile-list {
+  display: none;
+}
+
 @media (max-width: 768px) {
   .appointments-table-card {
     padding: 16px;
   }
 
-  .appointments-table {
-    min-width: 900px;
+  .appointments-table-wrapper {
+    display: none;
+  }
+
+  .appointments-mobile-list {
+    display: grid;
+    gap: 16px;
+  }
+
+  .appointments-mobile-card {
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #dce5eb;
+    border-radius: 10px;
+    background-color: #fff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  }
+
+  .appointments-mobile-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #e5e5e5;
+  }
+
+  .appointments-mobile-header h3 {
+    margin: 0;
+    color: #23546f;
+    font-size: 18px;
+    overflow-wrap: anywhere;
+  }
+
+  .appointments-mobile-details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin: 16px 0;
+  }
+
+  .appointments-mobile-details div {
+    min-width: 0;
+  }
+
+  .appointments-mobile-details dt {
+    margin-bottom: 5px;
+    color: #666;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .appointments-mobile-details dd {
+    margin: 0;
+    color: #253746;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+  }
+
+  .appointments-mobile-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 14px;
+    border-top: 1px solid #e5e5e5;
+  }
+
+  .appointments-mobile-actions .appointments-btn {
+    flex: 1 1 120px;
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 400px) {
+  .appointments-mobile-details {
+    grid-template-columns: 1fr;
+  }
+
+  .appointments-mobile-actions {
+    flex-direction: column;
+  }
+
+  .appointments-mobile-actions .appointments-btn {
+    flex: none;
+    width: 100%;
   }
 }
 

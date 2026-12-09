@@ -127,6 +127,95 @@ function BusinessAppointmentTable({
           </tbody>
         </table>
       </div>
+
+      {/* Improvement 5: Mobile appointment cards */}
+      <div className="appointments-mobile-list">
+        {appointments.length === 0 ? (
+          <p className="appointments-empty">
+            No appointments found for the selected filters.
+          </p>
+        ) : (
+          appointments.map((appointment) => {
+            const isDeleting = deletingId === appointment._id;
+            const isUpdating = updatingId === appointment._id;
+
+            return (
+              <article
+                className="appointments-mobile-card"
+                key={appointment._id}
+              >
+                <div className="appointments-mobile-header">
+                  <h3>{appointment.customerName || "Unknown customer"}</h3>
+
+                  <span
+                    className={`appointments-status ${appointment.status}`}
+                  >
+                    {appointment.status.charAt(0).toUpperCase() +
+                      appointment.status.slice(1)}
+                  </span>
+                </div>
+
+                <dl className="appointments-mobile-details">
+                  <div>
+                    <dt>Date / Time</dt>
+                    <dd>{formatDateTime(appointment.startTime)}</dd>
+                  </div>
+
+                  <div>
+                    <dt>Pet</dt>
+                    <dd>{appointment.petName || "Unknown pet"}</dd>
+                  </div>
+
+                  <div>
+                    <dt>Service</dt>
+                    <dd>{appointment.serviceName || "Unknown service"}</dd>
+                  </div>
+
+                  <div>
+                    <dt>Duration</dt>
+                    <dd>
+                      {appointment.durationMinutes != null
+                        ? `${appointment.durationMinutes} min`
+                        : "—"}
+                    </dd>
+                  </div>
+                </dl>
+
+                <div className="appointments-mobile-actions">
+                  <button
+                    className="appointments-btn appointments-btn-edit"
+                    type="button"
+                    onClick={() => onEdit(appointment)}
+                    disabled={isDeleting || isUpdating}
+                  >
+                    Edit
+                  </button>
+
+                  {appointment.status === "scheduled" && (
+                    <button
+                      className="appointments-btn appointments-btn-secondary"
+                      type="button"
+                      onClick={() => onCancelAppointment(appointment)}
+                      disabled={isDeleting || isUpdating}
+                    >
+                      {isUpdating ? "Cancelling..." : "Cancel Appointment"}
+                    </button>
+                  )}
+
+                  <button
+                    className="appointments-btn appointments-btn-delete"
+                    type="button"
+                    onClick={() => onDelete(appointment)}
+                    disabled={isDeleting || isUpdating}
+                  >
+                    {isDeleting ? "Deleting..." : "Delete"}
+                  </button>
+                </div>
+              </article>
+            );
+          })
+        )}
+      </div>
     </div>
   );
 }
