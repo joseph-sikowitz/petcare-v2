@@ -14,12 +14,13 @@ import {
   searchCustomers,
   getPetsByCustomer,
   getAppointmentsByUserId,
+  getAppointmentSuggestions,
 } from "../database/businessAppointmentsModel.js";
 import { isAuthenticated } from "../middleware/auth.js";
 
 const router = express.Router();
 
-// READ: Retrieve appointments by date and optional status
+// Improvement 3: Retrieve appointments by date, status and customer/pet name.
 router.get("/business/appointments", isAuthenticated, async (req, res) => {
   if (req.user?.owner !== true) {
     return res.status(403).json({
@@ -27,13 +28,21 @@ router.get("/business/appointments", isAuthenticated, async (req, res) => {
     });
   }
   try {
-    const { date, status, startTime, endTime } = req.query;
+    // Improvement 3: Support optional date filtering and name search.
+    const { date, status, startTime, endTime, search, allDates } = req.query;
 
-    // Validate date and status
+    const showAllDates = allDates === "true";
+
     if (
-      typeof date !== "string" ||
-      !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
-      (status && !["scheduled", "completed", "cancelled"].includes(status)) ||
+      (allDates !== undefined && allDates !== "true" && allDates !== "false") ||
+      (!showAllDates && date === undefined) ||
+      (date !== undefined &&
+        (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date))) ||
+      (status !== undefined &&
+        (typeof status !== "string" ||
+          !["scheduled", "completed", "cancelled"].includes(status))) ||
+      (search !== undefined &&
+        (typeof search !== "string" || search.length > 100)) ||
       (startTime !== undefined &&
         (typeof startTime !== "string" ||
           !Number.isFinite(Date.parse(startTime)))) ||
@@ -41,18 +50,24 @@ router.get("/business/appointments", isAuthenticated, async (req, res) => {
         (typeof endTime !== "string" ||
           !Number.isFinite(Date.parse(endTime)))) ||
       (startTime === undefined) !== (endTime === undefined) ||
-      (startTime !== undefined && new Date(startTime) >= new Date(endTime))
+      (startTime !== undefined && new Date(startTime) >= new Date(endTime)) ||
+      (showAllDates &&
+        (date !== undefined ||
+          startTime !== undefined ||
+          endTime !== undefined))
     ) {
-      return res
-        .status(400)
-        .json({ error: "Invalid date, status, or time range" });
+      return res.status(400).json({
+        error: "Invalid appointment filters",
+      });
     }
 
     const appointments = await getAppointmentsByDate(
       date,
       status,
       startTime,
-      endTime
+      endTime,
+      search?.trim() ?? "",
+      showAllDates
     );
     return res.json(appointments);
   } catch (error) {
@@ -60,6 +75,43 @@ router.get("/business/appointments", isAuthenticated, async (req, res) => {
     return res.status(500).json({ error: "Failed to retrieve appointments" });
   }
 });
+
+// Improvement 3: Autocomplete existing customer and pet names.
+router.get(
+  "/business/appointments/suggestions",
+  isAuthenticated,
+  async (req, res) => {
+    if (req.user?.owner !== true) {
+      return res.status(403).json({
+        error: "Business access required",
+      });
+    }
+
+    try {
+      const { search } = req.query;
+
+      if (typeof search !== "string" || search.trim().length === 0) {
+        return res.json([]);
+      }
+
+      if (search.length > 100) {
+        return res.status(400).json({
+          error: "Search must be 100 characters or fewer",
+        });
+      }
+
+      const suggestions = await getAppointmentSuggestions(search.trim());
+
+      return res.json(suggestions);
+    } catch (error) {
+      console.error("Error retrieving appointment suggestions:", error);
+
+      return res.status(500).json({
+        error: "Failed to retrieve appointment suggestions",
+      });
+    }
+  }
+);
 
 // READ: Search customers by name
 router.get(

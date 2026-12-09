@@ -8,12 +8,22 @@
 import PropTypes from "prop-types";
 import "./BusinessServiceTable.css";
 
-function BusinessServiceTable({ services, deletingId, onEdit, onDelete }) {
+function BusinessServiceTable({
+  services,
+  totalServices,
+  deletingId,
+  onEdit,
+  onDelete,
+}) {
   return (
     <div className="services-table-card">
       <div className="services-table-heading">
         <h2>All Services</h2>
-        <span>{services.length} services</span>
+        <span>
+          {services.length === totalServices
+            ? `${totalServices} services`
+            : `${services.length} of ${totalServices} services`}
+        </span>
       </div>
 
       <div className="services-table-wrapper">
@@ -74,8 +84,10 @@ function BusinessServiceTable({ services, deletingId, onEdit, onDelete }) {
       </div>
 
       {services.length === 0 && (
-        <p className="services-empty">
-          No services found. Add your first service!
+        <p className="services-empty" role="status">
+          {totalServices === 0
+            ? "No services found. Add your first service!"
+            : "No services match your search or filters."}
         </p>
       )}
     </div>
@@ -83,6 +95,7 @@ function BusinessServiceTable({ services, deletingId, onEdit, onDelete }) {
 }
 
 BusinessServiceTable.propTypes = {
+  totalServices: PropTypes.number.isRequired,
   services: PropTypes.arrayOf(
     PropTypes.shape({
       _id: PropTypes.string.isRequired,

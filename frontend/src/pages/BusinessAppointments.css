@@ -79,9 +79,10 @@
   color: #246b40;
 }
 
+/* Improvement 3: Align filter groups at the top */
 .appointments-filters {
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   flex-wrap: wrap;
   gap: 16px;
   margin-bottom: 24px;
@@ -98,8 +99,96 @@
   }
 }
 
+/* Improvement 3: Appointment search and filter layout */
 .appointments-filters .appointments-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
   min-width: 180px;
+}
+
+.appointments-filters .appointments-field > label:first-child {
+  color: #23546f;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.appointments-filters .appointments-field > input,
+.appointments-filters .appointments-field > select {
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 12px;
+  border: 1px solid #aab7c2;
+  border-radius: 8px;
+  background-color: white;
+  color: #253746;
+  font: inherit;
+}
+
+.appointments-filters .appointments-field > input:disabled {
+  background-color: #f1f5f8;
+  color: #425466;
+  cursor: not-allowed;
+}
+
+.appointments-filters .appointments-field > input:focus-visible,
+.appointments-filters .appointments-field > select:focus-visible,
+.appointments-all-dates input:focus-visible,
+.appointments-reset-btn:focus-visible {
+  outline: 3px solid #2d6f94;
+  outline-offset: 2px;
+}
+
+.appointments-search-field {
+  flex: 2 1 260px;
+}
+
+.appointments-date-field,
+.appointments-status-field {
+  flex: 1 1 180px;
+}
+
+/* Improvement 3: Keep the checkbox beneath the date input */
+.appointments-all-dates {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  cursor: pointer;
+  font-size: 14px;
+  color: #253746;
+}
+
+.appointments-all-dates input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #2d6f94;
+}
+
+/* Improvement 3: Align Reset Filters with the input controls */
+.appointments-reset-btn {
+  height: 48px;
+  margin-top: 32px;
+}
+
+/* Improvement 3: Stack filters on mobile devices */
+@media (max-width: 768px) {
+  .appointments-filters {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+
+  .appointments-filters .appointments-field {
+    flex: none;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .appointments-reset-btn {
+    width: 100%;
+  }
 }
 
 /* Improvement 2: Edit Appointment modal overlay */
@@ -172,5 +261,100 @@
 
   .appointments-modal > .appointments-alert {
     margin: 0 16px 16px;
+  }
+}
+
+/* Improvement 3: Customer and pet autocomplete */
+.appointments-autocomplete {
+  position: relative;
+  width: 100%;
+}
+
+.appointments-autocomplete > input {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid #aab7c2;
+  border-radius: 8px;
+  background-color: #fff;
+  color: #253746;
+  font: inherit;
+}
+
+.appointments-autocomplete > input:focus-visible {
+  outline: 3px solid #2d6f94;
+  outline-offset: 2px;
+}
+
+.appointments-suggestions-panel {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  max-height: 260px;
+  overflow-y: auto;
+  background-color: #fff;
+  border: 1px solid #aab7c2;
+  border-radius: 8px;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 12%);
+}
+
+.appointments-suggestions-list {
+  list-style: none;
+  margin: 0;
+  padding: 4px;
+}
+
+.appointments-suggestions-list li {
+  margin: 0;
+  padding: 0;
+}
+
+.appointments-suggestions-list button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 5px;
+  background-color: transparent;
+  color: #253746;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.appointments-suggestions-list button:hover,
+.appointments-suggestion-active button {
+  background-color: #e5f2f9;
+}
+
+.appointments-suggestion-type {
+  flex-shrink: 0;
+  padding: 4px 8px;
+  border-radius: 12px;
+  background-color: #e5f2f9;
+  color: #23546f;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.appointments-suggestions-message {
+  margin: 0;
+  padding: 12px;
+  color: #425466;
+  font-size: 14px;
+}
+
+@media (max-width: 768px) {
+  .appointments-autocomplete {
+    width: 100%;
+  }
+
+  .appointments-suggestions-panel {
+    max-height: 220px;
   }
 }

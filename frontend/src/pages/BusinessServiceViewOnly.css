@@ -15,10 +15,12 @@
   color: var(--color-muted);
 }
 
-.service-view-page input[type="search"] {
+/* Improvement 4: Search is now part of the full-width filter row */
+.service-view-page .service-view-autocomplete input[type="search"] {
   display: block;
-  max-width: 500px;
-  margin: 2rem auto;
+  width: 100%;
+  max-width: none;
+  margin: 0;
 }
 
 .service-view-grid {
@@ -48,5 +50,161 @@
 @media (max-width: 600px) {
   .service-view-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Improvement 4: Customer-facing service filters */
+.service-view-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1.25fr) minmax(0, 1.5fr) auto;
+  align-items: end;
+  gap: 16px;
+  margin: 32px 0 24px;
+}
+
+.service-view-filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.service-view-filter-field label {
+  color: #23546f;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.service-view-filter-field input,
+.service-view-filter-field select {
+  width: 100%;
+  height: 48px;
+  padding: 10px 14px;
+  border: 1px solid #aab7c2;
+  border-radius: 8px;
+  background-color: #fff;
+  color: #253746;
+  font: inherit;
+}
+
+.service-view-filter-field input:focus-visible,
+.service-view-filter-field select:focus-visible,
+.service-view-reset-btn:focus-visible {
+  outline: 3px solid #2d6f94;
+  outline-offset: 2px;
+}
+
+.service-view-reset-btn {
+  height: 48px;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 8px;
+  background-color: #e7f3fa;
+  color: #23546f;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.service-view-reset-btn:hover {
+  background-color: #d1e6f2;
+}
+
+/* Autocomplete dropdown */
+.service-view-autocomplete {
+  position: relative;
+  width: 100%;
+}
+
+.service-view-suggestions-panel {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  max-height: 260px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  border: 1px solid #aab7c2;
+  border-radius: 8px;
+  background-color: #fff;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+}
+
+.service-view-suggestions-list {
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+}
+
+.service-view-suggestions-list li button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border: none;
+  background-color: #fff;
+  color: #253746;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.service-view-suggestions-list li button:hover,
+.service-view-suggestions-list li.service-view-suggestion-active button {
+  background-color: #d1e6f2;
+  color: #153e57;
+}
+
+.service-view-suggestions-list li.service-view-suggestion-active {
+  border-left: 4px solid #2d6f94;
+}
+
+.service-view-suggestions-list li.service-view-suggestion-active button {
+  padding-left: 10px;
+  font-weight: 600;
+}
+
+.service-view-suggestion-type {
+  color: #23546f;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.service-view-suggestions-empty {
+  margin: 0;
+  padding: 12px 14px;
+  color: #666;
+  font-size: 14px;
+}
+
+.service-view-empty {
+  margin-top: 24px;
+  text-align: center;
+  color: #666;
+}
+
+/* Responsive filter layout */
+@media (max-width: 900px) {
+  .service-view-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .service-view-reset-btn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 600px) {
+  .service-view-filters {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .service-view-suggestions-panel {
+    max-height: 220px;
   }
 }

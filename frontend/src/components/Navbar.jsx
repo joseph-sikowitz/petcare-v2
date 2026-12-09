@@ -32,7 +32,7 @@ function Navbar() {
         </Link>
 
         <div className="navbar-links">
-          {(!isOwner || !isBusinessDashboard) && (
+          {user && (!isOwner || !isBusinessDashboard) && (
             <Link to={dashboardPath}>Dashboard</Link>
           )}
 

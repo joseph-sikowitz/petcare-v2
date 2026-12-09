@@ -152,3 +152,138 @@
   }
 }
 
+/* Improvement 4: Service search, filter, and sort */
+.services-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.5fr) auto;
+  align-items: end;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.services-filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.services-filter-field label {
+  color: #23546f;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.services-filter-field input,
+.services-filter-field select {
+  width: 100%;
+  height: 48px;
+  padding: 10px 14px;
+  border: 1px solid #aab7c2;
+  border-radius: 8px;
+  background-color: #fff;
+  color: #253746;
+  font: inherit;
+}
+
+.services-filter-field input:focus-visible,
+.services-filter-field select:focus-visible,
+.services-reset-btn:focus-visible {
+  outline: 3px solid #2d6f94;
+  outline-offset: 2px;
+}
+
+.services-reset-btn {
+  height: 48px;
+  white-space: nowrap;
+}
+
+/* Improvement 4: Autocomplete dropdown */
+.services-autocomplete {
+  position: relative;
+  width: 100%;
+}
+
+.services-suggestions-panel {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  max-height: 260px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  background-color: #fff;
+  border: 1px solid #aab7c2;
+  border-radius: 8px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+}
+
+.services-suggestions-list {
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+}
+
+.services-suggestions-list li button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border: none;
+  background-color: #fff;
+  color: #253746;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Highlight the individual service selected with arrow keys */
+.services-suggestions-list li button:hover,
+.services-suggestions-list li.services-suggestion-active button {
+  background-color: #d1e6f2;
+  color: #153e57;
+}
+
+/* Make the selected service clearly visible */
+.services-suggestions-list li.services-suggestion-active {
+  border-left: 4px solid #2d6f94;
+}
+
+.services-suggestions-list li.services-suggestion-active button {
+  padding-left: 10px;
+  background-color: #d1e6f2;
+  color: #153e57;
+  font-weight: 600;
+}
+
+.services-suggestion-type {
+  color: #23546f;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.services-suggestions-empty {
+  margin: 0;
+  padding: 12px 14px;
+  color: #666;
+  font-size: 14px;
+}
+
+/* Improvement 4: Mobile responsive filters */
+@media (max-width: 768px) {
+  .services-filters {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .services-reset-btn {
+    width: 100%;
+  }
+
+  .services-suggestions-panel {
+    max-height: 220px;
+  }
+}
