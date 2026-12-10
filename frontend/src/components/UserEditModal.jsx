@@ -116,16 +116,16 @@ export default function UserEditModal({ title, message, onCancel }) {
             </div>
 
             {Boolean(user.owner) && (
-            <div className="modal-field">
-              <label htmlFor="businessName">Business Name</label>
-              <input
-                id="businessName"
-                name="businessName"
-                type="text"
-                value={formData.businessName}
-                onChange={handleChange}
-              />
-            </div>
+              <div className="modal-field">
+                <label htmlFor="businessName">Business Name</label>
+                <input
+                  id="businessName"
+                  name="businessName"
+                  type="text"
+                  value={formData.businessName}
+                  onChange={handleChange}
+                />
+              </div>
             )}
 
             <div className="modal-field">

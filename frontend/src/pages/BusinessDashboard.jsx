@@ -130,8 +130,7 @@ function BusinessDashboard() {
         new Date(appointment.startTime) >= now,
     )
     .sort(
-      (first, second) =>
-        new Date(first.startTime) - new Date(second.startTime),
+      (first, second) => new Date(first.startTime) - new Date(second.startTime),
     )
     .slice(0, 3);
 
@@ -161,9 +160,7 @@ function BusinessDashboard() {
     <section className="business-dashboard">
       <header className="dashboard-header">
         <h1>Business Dashboard</h1>
-        <p>
-          View your business activity, upcoming appointments, and services.
-        </p>
+        <p>View your business activity, upcoming appointments, and services.</p>
       </header>
 
       {/* Ken Yong: Summary cards navigate to the relevant filtered management page. */}
@@ -202,9 +199,7 @@ function BusinessDashboard() {
               to="/business/appointments?view=next7"
               className="dashboard-stat-card"
             >
-              <span className="dashboard-stat-label">
-                Next 7 Days
-              </span>
+              <span className="dashboard-stat-label">Next 7 Days</span>
 
               <strong className="dashboard-stat-number">
                 {nextSevenDaysAppointments.length}
@@ -219,9 +214,7 @@ function BusinessDashboard() {
               to="/business/appointments?view=completedToday"
               className="dashboard-stat-card"
             >
-              <span className="dashboard-stat-label">
-                Completed Today
-              </span>
+              <span className="dashboard-stat-label">Completed Today</span>
 
               <strong className="dashboard-stat-number">
                 {completedToday.length}
@@ -236,9 +229,7 @@ function BusinessDashboard() {
               to="/business/services?status=active"
               className="dashboard-stat-card"
             >
-              <span className="dashboard-stat-label">
-                Active Services
-              </span>
+              <span className="dashboard-stat-label">Active Services</span>
 
               <strong className="dashboard-stat-number">
                 {activeServices.length}
@@ -259,38 +250,24 @@ function BusinessDashboard() {
         <h2 id="dashboard-management-title">Quick Access</h2>
 
         <div className="dashboard-actions">
-          <Link
-            to="/business/appointments"
-            className="dashboard-action-card"
-          >
-            <span className="dashboard-action-title">
-              Manage Appointments
-            </span>
+          <Link to="/business/appointments" className="dashboard-action-card">
+            <span className="dashboard-action-title">Manage Appointments</span>
 
             <span className="dashboard-action-description">
               Create, search, edit, and manage customer appointments.
             </span>
 
-            <span className="dashboard-action-link">
-              Go to Appointments →
-            </span>
+            <span className="dashboard-action-link">Go to Appointments →</span>
           </Link>
 
-          <Link
-            to="/business/services"
-            className="dashboard-action-card"
-          >
-            <span className="dashboard-action-title">
-              Manage Services
-            </span>
+          <Link to="/business/services" className="dashboard-action-card">
+            <span className="dashboard-action-title">Manage Services</span>
 
             <span className="dashboard-action-description">
               Add, update, search, and manage your business services.
             </span>
 
-            <span className="dashboard-action-link">
-              Go to Services →
-            </span>
+            <span className="dashboard-action-link">Go to Services →</span>
           </Link>
         </div>
       </section>
@@ -301,9 +278,7 @@ function BusinessDashboard() {
       >
         <div className="dashboard-section-header">
           <div>
-            <h2 id="dashboard-upcoming-title">
-              Upcoming Appointments
-            </h2>
+            <h2 id="dashboard-upcoming-title">Upcoming Appointments</h2>
 
             <p>Your next three scheduled appointments.</p>
           </div>
@@ -323,9 +298,7 @@ function BusinessDashboard() {
             Unable to display upcoming appointments.
           </p>
         ) : upcomingAppointments.length === 0 ? (
-          <p className="dashboard-empty">
-            No upcoming appointments scheduled.
-          </p>
+          <p className="dashboard-empty">No upcoming appointments scheduled.</p>
         ) : (
           <div className="dashboard-upcoming-list">
             {upcomingAppointments.map((appointment) => (
@@ -349,8 +322,7 @@ function BusinessDashboard() {
 
                 <div className="dashboard-appointment-details">
                   <span>
-                    <strong>Pet:</strong>{" "}
-                    {appointment.petName || "Unknown pet"}
+                    <strong>Pet:</strong> {appointment.petName || "Unknown pet"}
                   </span>
 
                   <span>

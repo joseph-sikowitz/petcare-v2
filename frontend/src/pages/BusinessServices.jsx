@@ -284,25 +284,27 @@ function BusinessServices() {
     }
   }
 
-    // Improvement 4: Autocomplete suggestions from existing services
+  // Improvement 4: Autocomplete suggestions from existing services
   const normalizedSearch = serviceSearch.trim().toLowerCase();
 
   const serviceSuggestions = normalizedSearch
-    ? [...new Set(
-        services
-          .filter((service) =>
-            service.name.toLowerCase().includes(normalizedSearch),
-          )
-          .map((service) => service.name),
-      )].sort((a, b) => a.localeCompare(b)).slice(0, 10)
+    ? [
+        ...new Set(
+          services
+            .filter((service) =>
+              service.name.toLowerCase().includes(normalizedSearch),
+            )
+            .map((service) => service.name),
+        ),
+      ]
+        .sort((a, b) => a.localeCompare(b))
+        .slice(0, 10)
     : [];
 
   // Improvement 4: Filter and sort without changing original services
   const filteredServices = services
     .filter((service) => {
-      const matchesName = service.name
-        .toLowerCase()
-        .includes(normalizedSearch);
+      const matchesName = service.name.toLowerCase().includes(normalizedSearch);
 
       const matchesStatus =
         serviceStatus === "all" ||
@@ -354,9 +356,7 @@ function BusinessServices() {
           return (previous + 1) % serviceSuggestions.length;
         }
 
-        return previous <= 0
-          ? serviceSuggestions.length - 1
-          : previous - 1;
+        return previous <= 0 ? serviceSuggestions.length - 1 : previous - 1;
       });
 
       return;
@@ -373,7 +373,7 @@ function BusinessServices() {
     }
   }
 
-    useEffect(() => {
+  useEffect(() => {
     if (!showSuggestions || activeSuggestion < 0) {
       return;
     }
@@ -458,9 +458,7 @@ function BusinessServices() {
               value={serviceSearch}
               role="combobox"
               aria-autocomplete="list"
-              aria-expanded={
-                showSuggestions && serviceSuggestions.length > 0
-              }
+              aria-expanded={showSuggestions && serviceSuggestions.length > 0}
               aria-controls={
                 showSuggestions && serviceSuggestions.length > 0
                   ? "services-suggestions"
@@ -497,10 +495,7 @@ function BusinessServices() {
             />
 
             {showSuggestions && normalizedSearch && (
-              <div
-                className="services-suggestions-panel"
-                tabIndex={-1}
-              >
+              <div className="services-suggestions-panel" tabIndex={-1}>
                 {serviceSuggestions.length > 0 ? (
                   <ul
                     ref={suggestionsListRef}
@@ -525,9 +520,7 @@ function BusinessServices() {
                           type="button"
                           tabIndex={-1}
                           onMouseDown={(event) => event.preventDefault()}
-                          onClick={() =>
-                            handleSelectServiceSuggestion(name)
-                          }
+                          onClick={() => handleSelectServiceSuggestion(name)}
                         >
                           <span>{name}</span>
                           <span className="services-suggestion-type">

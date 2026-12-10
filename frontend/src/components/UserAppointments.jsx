@@ -40,7 +40,7 @@ export default function UserAppointments() {
   );
 
   function getStatusHTML(status) {
-    return (<td className={`appt-status appt-status-${status}`}>{status}</td>)
+    return <td className={`appt-status appt-status-${status}`}>{status}</td>;
   }
 
   function formatDateTime(startTime) {
@@ -57,7 +57,10 @@ export default function UserAppointments() {
     <div className="appt-table-card">
       <h2>Appointments</h2>
       <div className="appt-table-heading">
-        <AppointmentSearch appointmentSearch={appointmentSearch} setAppointmentSearch={setAppointmentSearch} />
+        <AppointmentSearch
+          appointmentSearch={appointmentSearch}
+          setAppointmentSearch={setAppointmentSearch}
+        />
       </div>
       <div className="appt-table-wrapper">
         <table className="appt-table">
@@ -89,7 +92,7 @@ export default function UserAppointments() {
                       : "Unknown"}
                     <br />
                   </td>
-                  { getStatusHTML(appt.status) }
+                  {getStatusHTML(appt.status)}
                   <td>{appt.notes}</td>
                 </tr>
               ))

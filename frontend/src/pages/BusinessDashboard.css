@@ -27,7 +27,9 @@
   background-color: #e7f3fa;
   color: #23546f;
   text-decoration: none;
-  transition: background-color 0.2s, box-shadow 0.2s;
+  transition:
+    background-color 0.2s,
+    box-shadow 0.2s;
 }
 
 .dashboard-action-card:hover {
@@ -97,7 +99,9 @@
   background-color: #f5faff;
   color: #23546f;
   text-decoration: none;
-  transition: background-color 0.2s, box-shadow 0.2s;
+  transition:
+    background-color 0.2s,
+    box-shadow 0.2s;
 }
 
 .dashboard-stat-card:hover {
@@ -162,7 +166,9 @@
   background-color: #fff;
   color: #253746;
   text-decoration: none;
-  transition: background-color 0.2s, box-shadow 0.2s;
+  transition:
+    background-color 0.2s,
+    box-shadow 0.2s;
 }
 
 .dashboard-appointment-card:hover {

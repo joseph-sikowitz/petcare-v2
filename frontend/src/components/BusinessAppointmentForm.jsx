@@ -184,8 +184,19 @@ function BusinessAppointmentForm({
       setActiveCustomerIndex((previous) =>
         previous > 0 ? previous - 1 : customers.length - 1,
       );
-    } else if (event.key === "Enter" && activeCustomerIndex >= 0) {
-      event.preventDefault();
+    } else if (
+      (event.key === "Enter" || event.key === "Tab") &&
+      activeCustomerIndex >= 0
+    ) {
+      // Ken Yong: Select the highlighted customer using Enter or Tab.
+      if (event.key === "Enter") {
+        event.preventDefault();
+      }
+
+      if (event.key === "Tab") {
+        event.preventDefault();
+      }
+
       handleSelectCustomer(customers[activeCustomerIndex]);
     }
   }
@@ -244,7 +255,9 @@ function BusinessAppointmentForm({
               role="combobox"
               aria-autocomplete="list"
               aria-expanded={showResults && customers.length > 0}
-              aria-controls={showResults ? "appointment-customer-results" : undefined}
+              aria-controls={
+                showResults ? "appointment-customer-results" : undefined
+              }
               aria-activedescendant={
                 showResults && activeCustomerIndex >= 0
                   ? `appointment-customer-option-${activeCustomerIndex}`
@@ -254,7 +267,7 @@ function BusinessAppointmentForm({
               required
             />
 
-          {showResults && customerSearch.trim() && (
+            {showResults && customerSearch.trim() && (
               <div
                 ref={customerResultsRef}
                 id="appointment-customer-results"
@@ -262,37 +275,37 @@ function BusinessAppointmentForm({
                 role="listbox"
                 aria-label="Customer suggestions"
               >
-              {searching && <p role="status">Searching...</p>}
+                {searching && <p role="status">Searching...</p>}
 
-              {!searching && customers.length === 0 && (
-                <p role="status">No matching customers.</p>
-              )}
+                {!searching && customers.length === 0 && (
+                  <p role="status">No matching customers.</p>
+                )}
 
-              {!searching &&
-                customers.map((customer, index) => (
-                  <div
-                    id={`appointment-customer-option-${index}`}
-                    key={customer._id}
-                    role="option"
-                    aria-selected={activeCustomerIndex === index}
-                  >
-                    <button
-                      className={
-                        activeCustomerIndex === index
-                          ? "appointments-search-option appointments-search-option-active"
-                          : "appointments-search-option"
-                      }
-                      type="button"
-                      tabIndex={-1}
-                      onMouseDown={(event) => event.preventDefault()}
-                      onClick={() => handleSelectCustomer(customer)}
+                {!searching &&
+                  customers.map((customer, index) => (
+                    <div
+                      id={`appointment-customer-option-${index}`}
+                      key={customer._id}
+                      role="option"
+                      aria-selected={activeCustomerIndex === index}
                     >
-                      {customer.firstName} {customer.lastName}
-                    </button>
-                  </div>
-                ))}
-            </div>
-          )}
+                      <button
+                        className={
+                          activeCustomerIndex === index
+                            ? "appointments-search-option appointments-search-option-active"
+                            : "appointments-search-option"
+                        }
+                        type="button"
+                        tabIndex={-1}
+                        onMouseDown={(event) => event.preventDefault()}
+                        onClick={() => handleSelectCustomer(customer)}
+                      >
+                        {customer.firstName} {customer.lastName}
+                      </button>
+                    </div>
+                  ))}
+              </div>
+            )}
           </div>
 
           <div className="appointments-field">

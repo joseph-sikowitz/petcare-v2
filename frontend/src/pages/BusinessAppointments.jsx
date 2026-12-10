@@ -240,7 +240,7 @@ function BusinessAppointments() {
     return () => controller.abort();
   }, [selectedDate, selectedStatus, searchTerm, allDates, dashboardView]);
 
-    // Improvement 3: Retrieve autocomplete suggestions after typing pauses.
+  // Improvement 3: Retrieve autocomplete suggestions after typing pauses.
   useEffect(() => {
     if (!searchTerm.trim()) {
       return;
@@ -251,13 +251,12 @@ function BusinessAppointments() {
     const timeout = setTimeout(async () => {
       try {
         const params = new URLSearchParams({
-          search: searchTerm.trim()
+          search: searchTerm.trim(),
         });
 
-        const response = await fetch(
-          `${API_URL}/suggestions?${params}`,
-          { signal: controller.signal }
-        );
+        const response = await fetch(`${API_URL}/suggestions?${params}`, {
+          signal: controller.signal,
+        });
 
         if (!response.ok) {
           throw new Error("Failed to load suggestions.");
@@ -387,7 +386,7 @@ function BusinessAppointments() {
     }
   }, [showForm]);
 
-    // Improvement 3: Choose an autocomplete suggestion.
+  // Improvement 3: Choose an autocomplete suggestion.
   function handleSelectSuggestion(suggestion) {
     setSearchTerm(suggestion.name);
     setSuggestions([]);
@@ -429,20 +428,20 @@ function BusinessAppointments() {
       event.preventDefault();
 
       setActiveSuggestion((previous) =>
-        previous < suggestions.length - 1 ? previous + 1 : 0
+        previous < suggestions.length - 1 ? previous + 1 : 0,
       );
     } else if (event.key === "ArrowUp") {
       event.preventDefault();
 
       setActiveSuggestion((previous) =>
-        previous > 0 ? previous - 1 : suggestions.length - 1
+        previous > 0 ? previous - 1 : suggestions.length - 1,
       );
     } else if (event.key === "Enter" && activeSuggestion >= 0) {
       event.preventDefault();
       handleSelectSuggestion(suggestions[activeSuggestion]);
     }
   }
-  
+
   // Improvement 3: Restore the default appointment filters.
   function handleResetFilters() {
     // Ken Yong: Remove dashboard-specific URL filters when resetting.
@@ -512,8 +511,7 @@ function BusinessAppointments() {
     }
 
     const selectedAppointment = appointments.find(
-      (appointment) =>
-        String(appointment._id) === requestedAppointmentId,
+      (appointment) => String(appointment._id) === requestedAppointmentId,
     );
 
     let cancelled = false;
@@ -534,13 +532,7 @@ function BusinessAppointments() {
     return () => {
       cancelled = true;
     };
-  }, [
-    requestedAppointmentId,
-    appointments,
-    loading,
-    error,
-    handleEdit,
-  ]);
+  }, [requestedAppointmentId, appointments, loading, error, handleEdit]);
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -793,9 +785,9 @@ function BusinessAppointments() {
       {/* Improvement 3: Search appointments with independent filters */}
       {dashboardView === "next7" && (
         <p className="appointments-filter-notice" role="status">
-          Showing scheduled appointments for the next 7 calendar days
-          including today. Change a filter or select Reset Filters to
-          return to the standard view.
+          Showing scheduled appointments for the next 7 calendar days including
+          today. Change a filter or select Reset Filters to return to the
+          standard view.
         </p>
       )}
 
@@ -852,7 +844,8 @@ function BusinessAppointments() {
               <div
                 ref={appointmentSuggestionsRef}
                 className="appointments-suggestions-panel"
-                tabIndex={-1}>
+                tabIndex={-1}
+              >
                 {suggestionsLoading ? (
                   <p className="appointments-suggestions-message">
                     Searching...
