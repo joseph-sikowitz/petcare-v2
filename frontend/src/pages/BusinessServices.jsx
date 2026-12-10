@@ -7,7 +7,7 @@
 
 // Improvement 1: Modal focus management
 import { useEffect, useRef, useState } from "react";
-import { Navigate } from "react-router";
+import { Navigate, useSearchParams } from "react-router";
 import { useUser } from "../context/UserContext.jsx";
 import BusinessServiceForm from "../components/BusinessServiceForm.jsx";
 import BusinessServiceTable from "../components/BusinessServiceTable.jsx";
@@ -24,6 +24,7 @@ const emptyForm = {
 
 function BusinessServices() {
   const user = useUser();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [services, setServices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -36,7 +37,10 @@ function BusinessServices() {
   const [deletingId, setDeletingId] = useState(null);
   // Improvement 4: Service filters and autocomplete
   const [serviceSearch, setServiceSearch] = useState("");
-  const [serviceStatus, setServiceStatus] = useState("all");
+  // Ken Yong: Automatically select Active when navigating from the dashboard.
+  const [serviceStatus, setServiceStatus] = useState(() =>
+    searchParams.get("status") === "active" ? "active" : "all",
+  );
   const [serviceSort, setServiceSort] = useState("name-asc");
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [activeSuggestion, setActiveSuggestion] = useState(-1);
@@ -384,6 +388,8 @@ function BusinessServices() {
   }, [activeSuggestion, showSuggestions]);
 
   function handleResetServiceFilters() {
+    // Ken Yong: Clear dashboard URL filters when resetting service filters.
+    setSearchParams({}, { replace: true });
     setServiceSearch("");
     setServiceStatus("all");
     setServiceSort("name-asc");
@@ -546,7 +552,10 @@ function BusinessServices() {
           <select
             id="services-status-filter"
             value={serviceStatus}
-            onChange={(event) => setServiceStatus(event.target.value)}
+            onChange={(event) => {
+              setSearchParams({}, { replace: true });
+              setServiceStatus(event.target.value);
+            }}
           >
             <option value="all">All Statuses</option>
             <option value="active">Active</option>
