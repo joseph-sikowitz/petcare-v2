@@ -6,7 +6,7 @@
 */
 
 // Improvement 2: Modal heading receives initial focus
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import PropTypes from "prop-types";
 import "./BusinessAppointmentForm.css";
 
@@ -29,6 +29,9 @@ function BusinessAppointmentForm({
   const [showResults, setShowResults] = useState(false);
   const [activeCustomerIndex, setActiveCustomerIndex] = useState(-1);
   const [lookupError, setLookupError] = useState("");
+
+  // Ken Yong: Reference the customer dropdown for keyboard scrolling.
+  const customerResultsRef = useRef(null);
 
   // Search customers when the employee types a name.
   useEffect(() => {
@@ -140,6 +143,23 @@ function BusinessAppointmentForm({
     onChange({ target: { name: "pet_id", value: "" } });
   }
 
+  // Ken Yong: Keep the highlighted customer visible when navigating
+  // with Arrow Up and Arrow Down.
+  useEffect(() => {
+    if (!showResults || activeCustomerIndex < 0) {
+      return;
+    }
+
+    const activeOption = customerResultsRef.current?.querySelector(
+      `#appointment-customer-option-${activeCustomerIndex}`,
+    );
+
+    activeOption?.scrollIntoView({
+      block: "nearest",
+      behavior: "instant",
+    });
+  }, [activeCustomerIndex, showResults]);
+
   // Support keyboard navigation for customer autocomplete.
   function handleCustomerKeyDown(event) {
     if (event.key === "Escape") {
@@ -203,6 +223,17 @@ function BusinessAppointmentForm({
               value={customerSearch}
               onChange={handleCustomerSearch}
               onKeyDown={handleCustomerKeyDown}
+              onBlur={() => {
+                // Ken Yong: Require a customer selected from the database.
+                // Clear unconfirmed search text when leaving the field.
+                if (!formData.user_id) {
+                  setCustomerSearch("");
+                  setCustomers([]);
+                }
+
+                setShowResults(false);
+                setActiveCustomerIndex(-1);
+              }}
               onFocus={() => {
                 if (!editingId && !formData.user_id && customerSearch.trim()) {
                   setShowResults(true);
@@ -224,12 +255,13 @@ function BusinessAppointmentForm({
             />
 
           {showResults && customerSearch.trim() && (
-            <div
-              id="appointment-customer-results"
-              className="appointments-search-results"
-              role="listbox"
-              aria-label="Customer suggestions"
-            >
+              <div
+                ref={customerResultsRef}
+                id="appointment-customer-results"
+                className="appointments-search-results"
+                role="listbox"
+                aria-label="Customer suggestions"
+              >
               {searching && <p role="status">Searching...</p>}
 
               {!searching && customers.length === 0 && (

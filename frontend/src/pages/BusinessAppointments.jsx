@@ -112,6 +112,8 @@ function BusinessAppointments() {
   });
 
   const [searchTerm, setSearchTerm] = useState("");
+  // Ken Yong: Track the appointment search dropdown for keyboard scrolling.
+  const appointmentSuggestionsRef = useRef(null);
 
   const [allDates, setAllDates] = useState(
     dashboardView === "all" || Boolean(requestedAppointmentId),
@@ -393,6 +395,23 @@ function BusinessAppointments() {
     setActiveSuggestion(-1);
     setSuggestionError(false);
   }
+
+  // Ken Yong: Keep the active customer or pet suggestion visible
+  // while navigating the dropdown with the arrow keys.
+  useEffect(() => {
+    if (!showSuggestions || activeSuggestion < 0) {
+      return;
+    }
+
+    const activeOption = appointmentSuggestionsRef.current?.querySelector(
+      `#appointment-suggestion-${activeSuggestion}`,
+    );
+
+    activeOption?.scrollIntoView({
+      block: "nearest",
+      behavior: "instant",
+    });
+  }, [activeSuggestion, showSuggestions]);
 
   // Improvement 3: Support keyboard navigation in autocomplete.
   function handleSearchKeyDown(event) {
@@ -831,6 +850,7 @@ function BusinessAppointments() {
 
             {showSuggestions && searchTerm.trim() && (
               <div
+                ref={appointmentSuggestionsRef}
                 className="appointments-suggestions-panel"
                 tabIndex={-1}>
                 {suggestionsLoading ? (
