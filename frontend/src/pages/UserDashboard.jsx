@@ -20,9 +20,14 @@ export default function UserDashboard() {
     <main className="petcare-page">
       <div className="dashboard-page">
         <h1>User Profile</h1>
-        {user ? <UserProfileData /> : <p>Not logged in</p>}
-        {user ? <PetTable /> : null}
-        {user ? <UserAppointments /> : null}
+        <nav className="profile-nav">
+          <a href="#user-data">Data</a>
+          <a href="#user-pets">Pets</a>
+          <a href="#user-appointments">Appointments</a>
+        </nav>
+        <div id="user-data">{user ? <UserProfileData /> : <p>Not logged in</p>}</div>
+        <div id="user-pets">{user ? <PetTable /> : null}</div>
+        <div id="user-appointments">{user ? <UserAppointments /> : null}</div>
       </div>
     </main>
   );

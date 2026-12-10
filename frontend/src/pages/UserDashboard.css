@@ -17,3 +17,37 @@ div.dashboard-page > h1 {
 div.dashboard-page > p {
   text-align: center;
 }
+
+.profile-nav {
+  display: flex;
+  text-align: center;
+  margin: 2rem;
+  justify-content: center;
+  align-items: center;
+}
+
+.profile-nav > a {
+  min-width: 12rem;
+  padding: 0.5rem 2rem;
+  margin: 0rem 1rem;
+  border: 1px solid #c4d9e5;
+  border-radius: 12px;
+  background-color: #f5faff;
+  color: #23546f;
+  text-decoration: none;
+  transition:
+    background-color 0.2s,
+    box-shadow 0.2s;
+}
+
+.profile-nav > a:hover {
+  background-color: #e7f3fa;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 8%);
+}
+
+@media screen and (max-width: 768px) {
+  .profile-nav {
+    flex-direction: column;
+    
+  }
+}
