@@ -110,3 +110,11 @@
   color: #555;
   cursor: default;
 }
+
+/* Improvement: Keyboard-accessible customer autocomplete */
+.appointments-search-option-active,
+.appointments-search-option-active:hover {
+  background-color: #d1e6f2;
+  color: #23546f;
+  font-weight: 600;
+}

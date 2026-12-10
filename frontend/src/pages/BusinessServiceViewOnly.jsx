@@ -61,9 +61,7 @@ function BusinessServiceViewOnly() {
   // Apply search, duration filter, and sorting to the service cards
   const filteredServices = services
     .filter((service) => {
-      const matchesName = service.name
-        .toLowerCase()
-        .includes(normalizedSearch);
+      const matchesName = service.name.toLowerCase().includes(normalizedSearch);
 
       const duration = Number(service.durationMinutes);
 
@@ -80,11 +78,13 @@ function BusinessServiceViewOnly() {
         case "name-desc":
           return b.name.localeCompare(a.name);
         case "price-asc":
-          return Number(a.price) - Number(b.price) ||
-            a.name.localeCompare(b.name);
+          return (
+            Number(a.price) - Number(b.price) || a.name.localeCompare(b.name)
+          );
         case "price-desc":
-          return Number(b.price) - Number(a.price) ||
-            a.name.localeCompare(b.name);
+          return (
+            Number(b.price) - Number(a.price) || a.name.localeCompare(b.name)
+          );
         default:
           return a.name.localeCompare(b.name);
       }
@@ -120,9 +120,7 @@ function BusinessServiceViewOnly() {
           return (previous + 1) % serviceSuggestions.length;
         }
 
-        return previous <= 0
-          ? serviceSuggestions.length - 1
-          : previous - 1;
+        return previous <= 0 ? serviceSuggestions.length - 1 : previous - 1;
       });
 
       return;
@@ -153,9 +151,9 @@ function BusinessServiceViewOnly() {
       return;
     }
 
-    suggestionsListRef.current?.children[
-      activeSuggestion
-    ]?.scrollIntoView({ block: "nearest" });
+    suggestionsListRef.current?.children[activeSuggestion]?.scrollIntoView({
+      block: "nearest",
+    });
   }, [activeSuggestion, showSuggestions]);
 
   return (
@@ -181,9 +179,7 @@ function BusinessServiceViewOnly() {
               autoComplete="off"
               role="combobox"
               aria-autocomplete="list"
-              aria-expanded={
-                showSuggestions && serviceSuggestions.length > 0
-              }
+              aria-expanded={showSuggestions && serviceSuggestions.length > 0}
               aria-controls={
                 showSuggestions && serviceSuggestions.length > 0
                   ? "service-view-suggestions"
@@ -219,10 +215,7 @@ function BusinessServiceViewOnly() {
             />
 
             {showSuggestions && normalizedSearch && (
-              <div
-                className="service-view-suggestions-panel"
-                tabIndex={-1}
-              >
+              <div className="service-view-suggestions-panel" tabIndex={-1}>
                 {serviceSuggestions.length > 0 ? (
                   <ul
                     ref={suggestionsListRef}
@@ -314,14 +307,14 @@ function BusinessServiceViewOnly() {
 
       {!loading && !error && (
         <div className="service-view-grid">
-        {filteredServices.map((service) => (
-          <article className="petcare-card" key={service._id}>
-            <h2>{service.name}</h2>
-            <p>{service.description}</p>
-            <p>Duration: {service.durationMinutes} minutes</p>
-            <p>Price: ${Number(service.price).toFixed(2)}</p>
-          </article>
-        ))}
+          {filteredServices.map((service) => (
+            <article className="petcare-card" key={service._id}>
+              <h2>{service.name}</h2>
+              <p>{service.description}</p>
+              <p>Duration: {service.durationMinutes} minutes</p>
+              <p>Price: ${Number(service.price).toFixed(2)}</p>
+            </article>
+          ))}
         </div>
       )}
 

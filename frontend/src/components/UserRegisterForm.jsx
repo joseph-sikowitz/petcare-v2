@@ -135,23 +135,30 @@ export default function UserRegisterForm() {
 
           <div className="userregister-field">
             <label htmlFor="owner">User Type</label>
-            <select id="owner" name="owner" onChange={e => setBusinessVisible(e.target.value)}>
+            <select
+              id="owner"
+              name="owner"
+              onChange={(e) => setBusinessVisible(e.target.value)}
+            >
               <option value="false">Customer</option>
               <option value="true">Owner</option>
             </select>
           </div>
 
-          {businessVisible === 'true' && (
-          <div className="userregister-field">
-            <label htmlFor="businessName">Business Name</label>
-            <input
-              id="businessName"
-              name="businessName"
-              type="text"
-              placeholder="Enter business name"
-            />
-            <p>Only register as a business if you will be using the app as a business owner.</p>
-          </div>
+          {businessVisible === "true" && (
+            <div className="userregister-field">
+              <label htmlFor="businessName">Business Name</label>
+              <input
+                id="businessName"
+                name="businessName"
+                type="text"
+                placeholder="Enter business name"
+              />
+              <p>
+                Only register as a business if you will be using the app as a
+                business owner.
+              </p>
+            </div>
           )}
 
           <div className="userregister-form-actions">

@@ -83,6 +83,63 @@ function BusinessServiceTable({
         </table>
       </div>
 
+      {/* Improvement 6: Mobile service cards */}
+      <div className="services-mobile-list">
+        {services.map((service) => (
+          <article className="services-mobile-card" key={service._id}>
+            <div className="services-mobile-header">
+              <h3>{service.name}</h3>
+
+              <span
+                className={
+                  service.isActive
+                    ? "services-status active"
+                    : "services-status inactive"
+                }
+              >
+                {service.isActive ? "Active" : "Inactive"}
+              </span>
+            </div>
+
+            <dl className="services-mobile-details">
+              <div className="services-mobile-description">
+                <dt>Description</dt>
+                <dd>{service.description}</dd>
+              </div>
+
+              <div>
+                <dt>Price</dt>
+                <dd>${Number(service.price).toFixed(2)}</dd>
+              </div>
+
+              <div>
+                <dt>Duration</dt>
+                <dd>{service.durationMinutes} min</dd>
+              </div>
+            </dl>
+
+            <div className="services-mobile-actions">
+              <button
+                className="services-btn services-btn-edit"
+                type="button"
+                onClick={() => onEdit(service)}
+              >
+                Edit
+              </button>
+
+              <button
+                className="services-btn services-btn-delete"
+                type="button"
+                onClick={() => onDelete(service)}
+                disabled={deletingId === service._id}
+              >
+                {deletingId === service._id ? "Deleting..." : "Delete"}
+              </button>
+            </div>
+          </article>
+        ))}
+      </div>
+
       {services.length === 0 && (
         <p className="services-empty" role="status">
           {totalServices === 0

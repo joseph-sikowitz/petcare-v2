@@ -7,7 +7,7 @@
 
 // Improvement 1: Modal focus management
 import { useEffect, useRef, useState } from "react";
-import { Navigate } from "react-router";
+import { Navigate, useSearchParams } from "react-router";
 import { useUser } from "../context/UserContext.jsx";
 import BusinessServiceForm from "../components/BusinessServiceForm.jsx";
 import BusinessServiceTable from "../components/BusinessServiceTable.jsx";
@@ -24,6 +24,7 @@ const emptyForm = {
 
 function BusinessServices() {
   const user = useUser();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [services, setServices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -36,7 +37,10 @@ function BusinessServices() {
   const [deletingId, setDeletingId] = useState(null);
   // Improvement 4: Service filters and autocomplete
   const [serviceSearch, setServiceSearch] = useState("");
-  const [serviceStatus, setServiceStatus] = useState("all");
+  // Ken Yong: Automatically select Active when navigating from the dashboard.
+  const [serviceStatus, setServiceStatus] = useState(() =>
+    searchParams.get("status") === "active" ? "active" : "all",
+  );
   const [serviceSort, setServiceSort] = useState("name-asc");
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [activeSuggestion, setActiveSuggestion] = useState(-1);
@@ -280,25 +284,27 @@ function BusinessServices() {
     }
   }
 
-    // Improvement 4: Autocomplete suggestions from existing services
+  // Improvement 4: Autocomplete suggestions from existing services
   const normalizedSearch = serviceSearch.trim().toLowerCase();
 
   const serviceSuggestions = normalizedSearch
-    ? [...new Set(
-        services
-          .filter((service) =>
-            service.name.toLowerCase().includes(normalizedSearch),
-          )
-          .map((service) => service.name),
-      )].sort((a, b) => a.localeCompare(b)).slice(0, 10)
+    ? [
+        ...new Set(
+          services
+            .filter((service) =>
+              service.name.toLowerCase().includes(normalizedSearch),
+            )
+            .map((service) => service.name),
+        ),
+      ]
+        .sort((a, b) => a.localeCompare(b))
+        .slice(0, 10)
     : [];
 
   // Improvement 4: Filter and sort without changing original services
   const filteredServices = services
     .filter((service) => {
-      const matchesName = service.name
-        .toLowerCase()
-        .includes(normalizedSearch);
+      const matchesName = service.name.toLowerCase().includes(normalizedSearch);
 
       const matchesStatus =
         serviceStatus === "all" ||
@@ -350,9 +356,7 @@ function BusinessServices() {
           return (previous + 1) % serviceSuggestions.length;
         }
 
-        return previous <= 0
-          ? serviceSuggestions.length - 1
-          : previous - 1;
+        return previous <= 0 ? serviceSuggestions.length - 1 : previous - 1;
       });
 
       return;
@@ -369,7 +373,7 @@ function BusinessServices() {
     }
   }
 
-    useEffect(() => {
+  useEffect(() => {
     if (!showSuggestions || activeSuggestion < 0) {
       return;
     }
@@ -384,6 +388,8 @@ function BusinessServices() {
   }, [activeSuggestion, showSuggestions]);
 
   function handleResetServiceFilters() {
+    // Ken Yong: Clear dashboard URL filters when resetting service filters.
+    setSearchParams({}, { replace: true });
     setServiceSearch("");
     setServiceStatus("all");
     setServiceSort("name-asc");
@@ -452,9 +458,7 @@ function BusinessServices() {
               value={serviceSearch}
               role="combobox"
               aria-autocomplete="list"
-              aria-expanded={
-                showSuggestions && serviceSuggestions.length > 0
-              }
+              aria-expanded={showSuggestions && serviceSuggestions.length > 0}
               aria-controls={
                 showSuggestions && serviceSuggestions.length > 0
                   ? "services-suggestions"
@@ -491,10 +495,7 @@ function BusinessServices() {
             />
 
             {showSuggestions && normalizedSearch && (
-              <div
-                className="services-suggestions-panel"
-                tabIndex={-1}
-              >
+              <div className="services-suggestions-panel" tabIndex={-1}>
                 {serviceSuggestions.length > 0 ? (
                   <ul
                     ref={suggestionsListRef}
@@ -519,9 +520,7 @@ function BusinessServices() {
                           type="button"
                           tabIndex={-1}
                           onMouseDown={(event) => event.preventDefault()}
-                          onClick={() =>
-                            handleSelectServiceSuggestion(name)
-                          }
+                          onClick={() => handleSelectServiceSuggestion(name)}
                         >
                           <span>{name}</span>
                           <span className="services-suggestion-type">
@@ -546,7 +545,10 @@ function BusinessServices() {
           <select
             id="services-status-filter"
             value={serviceStatus}
-            onChange={(event) => setServiceStatus(event.target.value)}
+            onChange={(event) => {
+              setSearchParams({}, { replace: true });
+              setServiceStatus(event.target.value);
+            }}
           >
             <option value="all">All Statuses</option>
             <option value="active">Active</option>

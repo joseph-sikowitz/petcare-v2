@@ -7,7 +7,10 @@
 
 import PropTypes from "prop-types";
 
-export default function AppointmentSearch({ appointmentSearch, setAppointmentSearch }) {
+export default function AppointmentSearch({
+  appointmentSearch,
+  setAppointmentSearch,
+}) {
   return (
     <input
       type="search"

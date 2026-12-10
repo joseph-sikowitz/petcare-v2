@@ -45,7 +45,7 @@
 }
 
 .appointments-btn-primary {
-/* Improvement 2: Improve button contrast for WCAG AA */
+  /* Improvement 2: Improve button contrast for WCAG AA */
   background-color: #2d6f94;
   color: white;
 }

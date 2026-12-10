@@ -147,9 +147,7 @@ function BusinessAppointmentTable({
                 <div className="appointments-mobile-header">
                   <h3>{appointment.customerName || "Unknown customer"}</h3>
 
-                  <span
-                    className={`appointments-status ${appointment.status}`}
-                  >
+                  <span className={`appointments-status ${appointment.status}`}>
                     {appointment.status.charAt(0).toUpperCase() +
                       appointment.status.slice(1)}
                   </span>

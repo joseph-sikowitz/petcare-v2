@@ -103,8 +103,17 @@ export default function PetEditModal({
 
             <div className="modal-field">
               <label htmlFor="species">Species</label>
-              <select id="species" name="species" defaultValue="" required onClick={handleChange}>
-                <option value="" disabled> -- choose a species -- </option>
+              <select
+                id="species"
+                name="species"
+                defaultValue=""
+                required
+                onClick={handleChange}
+              >
+                <option value="" disabled>
+                  {" "}
+                  -- choose a species --{" "}
+                </option>
                 <option value="Amphibian">Amphibian</option>
                 <option value="Bird">Bird</option>
                 <option value="Cat">Cat</option>

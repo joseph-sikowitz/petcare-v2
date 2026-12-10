@@ -6,8 +6,8 @@
 */
 
 // Improvement 2: Add refs for modal accessibility
-import { useEffect, useRef, useState } from "react";
-import { Navigate } from "react-router";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Navigate, useSearchParams } from "react-router";
 import { useUser } from "../context/UserContext.jsx";
 import BusinessAppointmentForm from "../components/BusinessAppointmentForm.jsx";
 import BusinessAppointmentTable from "../components/BusinessAppointmentTable.jsx";
@@ -17,11 +17,26 @@ const API_URL = "/api/business/appointments";
 const SERVICES_URL = "/api/business/services";
 
 // Improvement 3: Build appointment queries using independent filters.
-function buildAppointmentParams(date, status, search, allDates) {
+function buildAppointmentParams(
+  date,
+  status,
+  search,
+  allDates,
+  dashboardView = "",
+) {
   const params = new URLSearchParams();
 
   if (allDates) {
     params.set("allDates", "true");
+  } else if (dashboardView === "next7") {
+    // Ken Yong: Match the dashboard's seven local calendar days.
+    const start = new Date(`${date}T00:00:00`);
+    const end = new Date(start);
+    end.setDate(end.getDate() + 7);
+
+    params.set("date", date);
+    params.set("startTime", start.toISOString());
+    params.set("endTime", end.toISOString());
   } else {
     params.set("date", date);
 
@@ -73,12 +88,36 @@ const emptyForm = {
 
 function BusinessAppointments() {
   const user = useUser();
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  // Ken Yong: Initialize filters from the dashboard navigation links.
+  const dashboardView = searchParams.get("view") || "";
+  const requestedAppointmentId = searchParams.get("appointmentId");
+  const handledAppointmentId = useRef(null);
+
   const [appointments, setAppointments] = useState([]);
   const [services, setServices] = useState([]);
   const [selectedDate, setSelectedDate] = useState(getToday());
-  const [selectedStatus, setSelectedStatus] = useState("");
+  // Ken Yong: Initialize appointment filters from dashboard URL parameters.
+  const [selectedStatus, setSelectedStatus] = useState(() => {
+    if (dashboardView === "today" || dashboardView === "next7") {
+      return "scheduled";
+    }
+
+    if (dashboardView === "completedToday") {
+      return "completed";
+    }
+
+    return "";
+  });
+
   const [searchTerm, setSearchTerm] = useState("");
-  const [allDates, setAllDates] = useState(false);
+  // Ken Yong: Track the appointment search dropdown for keyboard scrolling.
+  const appointmentSuggestionsRef = useRef(null);
+
+  const [allDates, setAllDates] = useState(
+    dashboardView === "all" || Boolean(requestedAppointmentId),
+  );
   // Improvement 3: Customer and pet autocomplete.
   const [suggestions, setSuggestions] = useState([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
@@ -109,6 +148,7 @@ function BusinessAppointments() {
         selectedStatus,
         searchTerm,
         allDates,
+        dashboardView,
       );
 
       const response = await fetch(`${API_URL}?${params}`);
@@ -164,6 +204,7 @@ function BusinessAppointments() {
           selectedStatus,
           searchTerm,
           allDates,
+          dashboardView,
         );
 
         const response = await fetch(`${API_URL}?${params}`, {
@@ -197,9 +238,9 @@ function BusinessAppointments() {
 
     // Prevent outdated search results from replacing newer results.
     return () => controller.abort();
-  }, [selectedDate, selectedStatus, searchTerm, allDates]);
+  }, [selectedDate, selectedStatus, searchTerm, allDates, dashboardView]);
 
-    // Improvement 3: Retrieve autocomplete suggestions after typing pauses.
+  // Improvement 3: Retrieve autocomplete suggestions after typing pauses.
   useEffect(() => {
     if (!searchTerm.trim()) {
       return;
@@ -210,13 +251,12 @@ function BusinessAppointments() {
     const timeout = setTimeout(async () => {
       try {
         const params = new URLSearchParams({
-          search: searchTerm.trim()
+          search: searchTerm.trim(),
         });
 
-        const response = await fetch(
-          `${API_URL}/suggestions?${params}`,
-          { signal: controller.signal }
-        );
+        const response = await fetch(`${API_URL}/suggestions?${params}`, {
+          signal: controller.signal,
+        });
 
         if (!response.ok) {
           throw new Error("Failed to load suggestions.");
@@ -257,6 +297,21 @@ function BusinessAppointments() {
     loadServices();
   }, []);
 
+  // Ken Yong: Close the Edit modal and remove its dashboard deep link.
+  // Keep this handler outside useEffect so other functions can reuse it.
+  const handleCancel = useCallback(() => {
+    if (requestedAppointmentId) {
+      const nextParams = new URLSearchParams(searchParams);
+      nextParams.delete("appointmentId");
+      setSearchParams(nextParams, { replace: true });
+    }
+
+    setShowForm(false);
+    setEditingId(null);
+    setEditingCustomerName("");
+    setFormData({ ...emptyForm });
+  }, [requestedAppointmentId, searchParams, setSearchParams]);
+
   // Improvement 2: Manage modal keyboard focus and page scrolling
   useEffect(() => {
     if (!showForm || editingId === null) {
@@ -266,7 +321,7 @@ function BusinessAppointments() {
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
-    // Improvement 2: Focus the modal heading when it opens
+    // Improvement 2: Focus the modal heading when it opens.
     if (!modalRef.current?.contains(document.activeElement)) {
       modalRef.current?.querySelector("#edit-appointment-title")?.focus();
     }
@@ -278,6 +333,7 @@ function BusinessAppointments() {
         if (!saving) {
           handleCancel();
         }
+
         return;
       }
 
@@ -318,7 +374,7 @@ function BusinessAppointments() {
       document.body.style.overflow = previousOverflow;
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [showForm, editingId, saving]);
+  }, [showForm, editingId, saving, handleCancel]);
 
   // Improvement 2: Return focus to the original Edit button
   useEffect(() => {
@@ -330,7 +386,7 @@ function BusinessAppointments() {
     }
   }, [showForm]);
 
-    // Improvement 3: Choose an autocomplete suggestion.
+  // Improvement 3: Choose an autocomplete suggestion.
   function handleSelectSuggestion(suggestion) {
     setSearchTerm(suggestion.name);
     setSuggestions([]);
@@ -338,6 +394,23 @@ function BusinessAppointments() {
     setActiveSuggestion(-1);
     setSuggestionError(false);
   }
+
+  // Ken Yong: Keep the active customer or pet suggestion visible
+  // while navigating the dropdown with the arrow keys.
+  useEffect(() => {
+    if (!showSuggestions || activeSuggestion < 0) {
+      return;
+    }
+
+    const activeOption = appointmentSuggestionsRef.current?.querySelector(
+      `#appointment-suggestion-${activeSuggestion}`,
+    );
+
+    activeOption?.scrollIntoView({
+      block: "nearest",
+      behavior: "instant",
+    });
+  }, [activeSuggestion, showSuggestions]);
 
   // Improvement 3: Support keyboard navigation in autocomplete.
   function handleSearchKeyDown(event) {
@@ -355,22 +428,24 @@ function BusinessAppointments() {
       event.preventDefault();
 
       setActiveSuggestion((previous) =>
-        previous < suggestions.length - 1 ? previous + 1 : 0
+        previous < suggestions.length - 1 ? previous + 1 : 0,
       );
     } else if (event.key === "ArrowUp") {
       event.preventDefault();
 
       setActiveSuggestion((previous) =>
-        previous > 0 ? previous - 1 : suggestions.length - 1
+        previous > 0 ? previous - 1 : suggestions.length - 1,
       );
     } else if (event.key === "Enter" && activeSuggestion >= 0) {
       event.preventDefault();
       handleSelectSuggestion(suggestions[activeSuggestion]);
     }
   }
-  
+
   // Improvement 3: Restore the default appointment filters.
   function handleResetFilters() {
+    // Ken Yong: Remove dashboard-specific URL filters when resetting.
+    setSearchParams({}, { replace: true });
     setSearchTerm("");
     setSelectedDate(getToday());
     setSelectedStatus("");
@@ -395,7 +470,7 @@ function BusinessAppointments() {
     setMessage("");
   }
 
-  function handleEdit(appointment) {
+  const handleEdit = useCallback((appointment) => {
     // Improvement 2: Remember the Edit button and original customer name
     editButtonRef.current = document.activeElement;
     setEditingCustomerName(appointment.customerName || "Unknown customer");
@@ -421,14 +496,43 @@ function BusinessAppointments() {
     setShowForm(true);
     setError("");
     setMessage("");
-  }
+  }, []);
 
-  function handleCancel() {
-    setShowForm(false);
-    setEditingId(null);
-    setEditingCustomerName("");
-    setFormData({ ...emptyForm });
-  }
+  // Ken Yong: Defer opening the existing Edit modal until after the
+  // effect, avoiding synchronous React state updates inside useEffect.
+  useEffect(() => {
+    if (
+      !requestedAppointmentId ||
+      loading ||
+      error ||
+      handledAppointmentId.current === requestedAppointmentId
+    ) {
+      return;
+    }
+
+    const selectedAppointment = appointments.find(
+      (appointment) => String(appointment._id) === requestedAppointmentId,
+    );
+
+    let cancelled = false;
+
+    Promise.resolve().then(() => {
+      if (cancelled) {
+        return;
+      }
+
+      if (selectedAppointment) {
+        handledAppointmentId.current = requestedAppointmentId;
+        handleEdit(selectedAppointment);
+      } else {
+        setError("The selected appointment could not be found.");
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [requestedAppointmentId, appointments, loading, error, handleEdit]);
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -679,6 +783,14 @@ function BusinessAppointments() {
       )}
 
       {/* Improvement 3: Search appointments with independent filters */}
+      {dashboardView === "next7" && (
+        <p className="appointments-filter-notice" role="status">
+          Showing scheduled appointments for the next 7 calendar days including
+          today. Change a filter or select Reset Filters to return to the
+          standard view.
+        </p>
+      )}
+
       <div className="appointments-filters">
         {/* Improvement 3: Customer and pet autocomplete */}
         <div className="appointments-field appointments-search-field">
@@ -714,6 +826,10 @@ function BusinessAppointments() {
               onChange={(event) => {
                 const value = event.target.value;
 
+                if (dashboardView) {
+                  setSearchParams({}, { replace: true });
+                }
+
                 setSearchTerm(value);
                 setSuggestions([]);
                 setShowSuggestions(true);
@@ -726,8 +842,10 @@ function BusinessAppointments() {
 
             {showSuggestions && searchTerm.trim() && (
               <div
+                ref={appointmentSuggestionsRef}
                 className="appointments-suggestions-panel"
-                tabIndex={-1}>
+                tabIndex={-1}
+              >
                 {suggestionsLoading ? (
                   <p className="appointments-suggestions-message">
                     Searching...
@@ -796,6 +914,10 @@ function BusinessAppointments() {
               value={selectedDate}
               onChange={(event) => {
                 if (event.target.value) {
+                  if (dashboardView) {
+                    setSearchParams({}, { replace: true });
+                  }
+
                   setSelectedDate(event.target.value);
                 }
               }}
@@ -806,7 +928,13 @@ function BusinessAppointments() {
             <input
               type="checkbox"
               checked={allDates}
-              onChange={(event) => setAllDates(event.target.checked)}
+              onChange={(event) => {
+                if (dashboardView) {
+                  setSearchParams({}, { replace: true });
+                }
+
+                setAllDates(event.target.checked);
+              }}
             />
             <span>All Dates</span>
           </label>
@@ -817,7 +945,13 @@ function BusinessAppointments() {
           <select
             id="appointments-filter-status"
             value={selectedStatus}
-            onChange={(event) => setSelectedStatus(event.target.value)}
+            onChange={(event) => {
+              if (dashboardView) {
+                setSearchParams({}, { replace: true });
+              }
+
+              setSelectedStatus(event.target.value);
+            }}
           >
             <option value="">All Statuses</option>
             <option value="scheduled">Scheduled</option>

@@ -6,7 +6,7 @@
 */
 
 // Improvement 2: Modal heading receives initial focus
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import PropTypes from "prop-types";
 import "./BusinessAppointmentForm.css";
 
@@ -27,7 +27,11 @@ function BusinessAppointmentForm({
   const [searching, setSearching] = useState(false);
   const [loadingPets, setLoadingPets] = useState(false);
   const [showResults, setShowResults] = useState(false);
+  const [activeCustomerIndex, setActiveCustomerIndex] = useState(-1);
   const [lookupError, setLookupError] = useState("");
+
+  // Ken Yong: Reference the customer dropdown for keyboard scrolling.
+  const customerResultsRef = useRef(null);
 
   // Search customers when the employee types a name.
   useEffect(() => {
@@ -119,6 +123,7 @@ function BusinessAppointmentForm({
     setCustomers([]);
     setPets([]);
     setShowResults(true);
+    setActiveCustomerIndex(-1);
 
     // Clear the previous customer and pet selections.
     onChange({ target: { name: "user_id", value: "" } });
@@ -132,14 +137,81 @@ function BusinessAppointmentForm({
     setShowResults(false);
     setCustomers([]);
     setPets([]);
+    setActiveCustomerIndex(-1);
 
     onChange({ target: { name: "user_id", value: customer._id } });
     onChange({ target: { name: "pet_id", value: "" } });
   }
 
-  const activeServices = services.filter(
-    (service) => service.isActive || service._id === formData.service_id,
-  );
+  // Ken Yong: Keep the highlighted customer visible when navigating
+  // with Arrow Up and Arrow Down.
+  useEffect(() => {
+    if (!showResults || activeCustomerIndex < 0) {
+      return;
+    }
+
+    const activeOption = customerResultsRef.current?.querySelector(
+      `#appointment-customer-option-${activeCustomerIndex}`,
+    );
+
+    activeOption?.scrollIntoView({
+      block: "nearest",
+      behavior: "instant",
+    });
+  }, [activeCustomerIndex, showResults]);
+
+  // Support keyboard navigation for customer autocomplete.
+  function handleCustomerKeyDown(event) {
+    if (event.key === "Escape") {
+      setShowResults(false);
+      setActiveCustomerIndex(-1);
+      return;
+    }
+
+    if (!showResults || searching || customers.length === 0) {
+      return;
+    }
+
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+
+      setActiveCustomerIndex((previous) =>
+        previous < customers.length - 1 ? previous + 1 : 0,
+      );
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+
+      setActiveCustomerIndex((previous) =>
+        previous > 0 ? previous - 1 : customers.length - 1,
+      );
+    } else if (
+      (event.key === "Enter" || event.key === "Tab") &&
+      activeCustomerIndex >= 0
+    ) {
+      // Ken Yong: Select the highlighted customer using Enter or Tab.
+      if (event.key === "Enter") {
+        event.preventDefault();
+      }
+
+      if (event.key === "Tab") {
+        event.preventDefault();
+      }
+
+      handleSelectCustomer(customers[activeCustomerIndex]);
+    }
+  }
+
+  // Ken Yong: Sort available services alphabetically while preserving
+  // the selected service when editing an appointment.
+  const activeServices = services
+    .filter(
+      (service) => service.isActive || service._id === formData.service_id,
+    )
+    .sort((a, b) =>
+      (a.name || "").localeCompare(b.name || "", undefined, {
+        sensitivity: "base",
+      }),
+    );
 
   return (
     <div className="appointments-form-card">
@@ -161,6 +233,18 @@ function BusinessAppointmentForm({
               type="text"
               value={customerSearch}
               onChange={handleCustomerSearch}
+              onKeyDown={handleCustomerKeyDown}
+              onBlur={() => {
+                // Ken Yong: Require a customer selected from the database.
+                // Clear unconfirmed search text when leaving the field.
+                if (!formData.user_id) {
+                  setCustomerSearch("");
+                  setCustomers([]);
+                }
+
+                setShowResults(false);
+                setActiveCustomerIndex(-1);
+              }}
               onFocus={() => {
                 if (!editingId && !formData.user_id && customerSearch.trim()) {
                   setShowResults(true);
@@ -168,28 +252,57 @@ function BusinessAppointmentForm({
               }}
               placeholder="Search by customer name"
               autoComplete="off"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded={showResults && customers.length > 0}
+              aria-controls={
+                showResults ? "appointment-customer-results" : undefined
+              }
+              aria-activedescendant={
+                showResults && activeCustomerIndex >= 0
+                  ? `appointment-customer-option-${activeCustomerIndex}`
+                  : undefined
+              }
               readOnly={Boolean(editingId)}
               required
             />
 
             {showResults && customerSearch.trim() && (
-              <div className="appointments-search-results">
-                {searching && <p>Searching...</p>}
+              <div
+                ref={customerResultsRef}
+                id="appointment-customer-results"
+                className="appointments-search-results"
+                role="listbox"
+                aria-label="Customer suggestions"
+              >
+                {searching && <p role="status">Searching...</p>}
 
                 {!searching && customers.length === 0 && (
-                  <p>No matching customers.</p>
+                  <p role="status">No matching customers.</p>
                 )}
 
                 {!searching &&
-                  customers.map((customer) => (
-                    <button
-                      className="appointments-search-option"
+                  customers.map((customer, index) => (
+                    <div
+                      id={`appointment-customer-option-${index}`}
                       key={customer._id}
-                      type="button"
-                      onClick={() => handleSelectCustomer(customer)}
+                      role="option"
+                      aria-selected={activeCustomerIndex === index}
                     >
-                      {customer.firstName} {customer.lastName}
-                    </button>
+                      <button
+                        className={
+                          activeCustomerIndex === index
+                            ? "appointments-search-option appointments-search-option-active"
+                            : "appointments-search-option"
+                        }
+                        type="button"
+                        tabIndex={-1}
+                        onMouseDown={(event) => event.preventDefault()}
+                        onClick={() => handleSelectCustomer(customer)}
+                      >
+                        {customer.firstName} {customer.lastName}
+                      </button>
+                    </div>
                   ))}
               </div>
             )}

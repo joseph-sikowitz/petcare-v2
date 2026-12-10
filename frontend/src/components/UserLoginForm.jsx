@@ -53,7 +53,10 @@ export default function UserLoginForm() {
         </div>
       </form>
       <p>
-        No account? <a href="/register" className="register">Register here</a>
+        No account?{" "}
+        <a href="/register" className="register">
+          Register here
+        </a>
       </p>
       {msg ? <ErrorMessage msg={msg} /> : null}
     </div>
