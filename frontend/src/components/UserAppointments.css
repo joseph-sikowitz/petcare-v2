@@ -78,7 +78,8 @@ td, th {
   font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
-  margin-top: 1rem;
+  margin-top: 0.75rem;
+  margin-bottom: 0.75rem;
   text-align: center;
 }
 
