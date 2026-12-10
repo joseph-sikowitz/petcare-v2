@@ -43,6 +43,16 @@ export default function UserAppointments() {
     return (<td className={`appt-status appt-status-${status}`}>{status}</td>)
   }
 
+  function formatDateTime(startTime) {
+    return new Date(startTime).toLocaleString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+    });
+  }
+
   return (
     <div className="appt-table-card">
       <h2>Appointments</h2>
@@ -75,16 +85,9 @@ export default function UserAppointments() {
                   <td>{appt.service.name}</td>
                   <td>
                     {appt.startTime
-                      ? new Date(appt.startTime).toLocaleDateString(undefined, {
-                          timeZone: "UTC",
-                        })
+                      ? formatDateTime(appt.startTime)
                       : "Unknown"}
                     <br />
-                    {appt.startTime
-                      ? new Date(appt.startTime).toLocaleTimeString(undefined, {
-                          timeZone: "UTC",
-                        })
-                      : "Unknown"}
                   </td>
                   { getStatusHTML(appt.status) }
                   <td>{appt.notes}</td>
