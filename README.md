@@ -20,12 +20,28 @@ https://johnguerra.co/classes/webDevelopment_online_fall_2026/
 **Hosting Platform:** Render  
 **Live Application:** [PetCare](https://petcare-g4f7.onrender.com/)
 
-## Design Document
+## Versioning
+
+This is version 2 of the PetCare application. The code for the original version can be seen in the project-3 branch of this repo.
+
+## Design, Accessibility, & Usability
+
+### Design
 
 The PetCare design document describes the project, assumptions and constraints, user personas, user stories, technologies and design mockups.
 
 **Design Document:**  
 [PetCare Design Document (PDF)](frontend/public/Project-3-PetCare-Design-Document-Yong-Sikowitz.pdf)
+
+### Accessibility
+
+Each page of the PetCare application was tested for accessibility using Axe and Lighthouse extensions for Google Chrome. Below are some sample tests.
+
+**Accessibility Testing:**
+
+![User Profile - Axe](frontend/public/users-axe-results.png)
+
+![User Profile - Lighthouse](frontend/public/users-lighthouse-results.png)
 
 ## Demo and Presentation Video
 
