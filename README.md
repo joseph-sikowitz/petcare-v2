@@ -31,7 +31,7 @@ This is version 2 of the PetCare application. The code for the original version 
 The PetCare design document describes the project, assumptions and constraints, user personas, user stories, technologies and design mockups.
 
 **Design Document:**  
-[PetCare Design Document (PDF)](frontend/public/Project-3-PetCare-Design-Document-Yong-Sikowitz.pdf)
+[PetCare Design Document (PDF)](frontend/public/Final-Project-PetCare-Design-Document-Yong-Sikowitz.pdf)
 
 ### Accessibility
 
@@ -40,10 +40,19 @@ Each page of the PetCare application was tested for accessibility using Axe and 
 **Accessibility Testing:**
 
 ![User Profile - Axe](frontend/public/users-axe-results.png)
-*Axe result for User Profile page*
+*Axe result for User Profile page (Joe)*
 
 ![User Profile - Lighthouse](frontend/public/users-lighthouse-results.png)
-*Lighthouse result for User Profile page*
+*Lighthouse result for User Profile page (Joe)*
+
+### Usability
+
+Two usability studies were conducted between the original version of the PetCare application and this one. The results of those studies led to the following usability changes. The full studies are not in this repo for privacy reasons but were submitted as part of CS 5610.
+
+1. Appointments were made more transparent to regular users. In version 1 of the application, users had no ability to see the appointments that businesses had booked for them. Using a React component, user appointments were added to the user dashboard. (Joe)
+2. The distinction between regular users and business users was made more clear. This was accomplished by adding a user type to the user registration form and removing the option to change between the two types from the user edit panel. When the owner type is selected in the user registration form, another field appears that allows the user to add the name of their business. (Joe)
+3. The species list in the pet add and edit forms was changed to a controlled list. The free text box for the species field confused users so it was turned into a drop down list with common pet species and an option for "other." (Joe)
+4. In the pet add and edit forms, if a user did not enter a birthday, the system would default to the current date. Users found this confusing, so this was updated to display "none provided" if no birthday was entered. (Joe)
 
 ## Demo and Presentation Video
 
@@ -84,6 +93,7 @@ The application supports business owners and clients. Owners manage business ser
 - Access a user dashboard/profile.
 - View available business services.
 - Maintain pet profiles, including searching for, adding, editing and deleting a pet profile, as described in the design document.
+- View a regular user's appointments in their dashboard.
 
 ## Accessing and Using the Client Interface (Joseph Sikowitz)
 
@@ -203,25 +213,28 @@ The design document identifies these items as outside the approved scope:
 ### Client Interface (Joseph Sikowitz)
 
 #### User Login
-![User Login](frontend/public/user-login.png)
+![User Login](frontend/public/user-login-p4.png)
 
 #### User Registration
-![User Registration](frontend/public/user-registration.png)
+![User Registration](frontend/public/user-registration-p4.png)
 
-#### User Profile
-![User Profile](frontend/public/user-profile.png)
+#### User Data
+![User Data](frontend/public/user-data-p4.png)
+
+#### User Pets
+![User Pets](frontend/public/user-pets-p4.png)
+
+#### User Appointments
+![User Appointments](frontend/public/user-appointments-p4.png)
 
 #### User Edit Account
-![User Edit Account](frontend/public/user-edit-account.png)
+![User Edit Account](frontend/public/user-edit-account-p4.png)
 
 #### Pet Add
-![Pet Add](frontend/public/pet-add.png)
+![Pet Add](frontend/public/user-add-pet-p4.png)
 
 #### Pet Edit
-![Pet Edit](frontend/public/pet-edit.png)
-
-#### Pet Search
-![Pet Search](frontend/public/pet-search.png)
+![Pet Edit](frontend/public/user-edit-pet-p4.png)
 
 ## Installation and Setup
 
