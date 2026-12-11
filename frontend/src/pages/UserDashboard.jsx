@@ -25,7 +25,9 @@ export default function UserDashboard() {
           <a href="#user-pets">Pets</a>
           <a href="#user-appointments">Appointments</a>
         </nav>
-        <div id="user-data">{user ? <UserProfileData /> : <p>Not logged in</p>}</div>
+        <div id="user-data">
+          {user ? <UserProfileData /> : <p>Not logged in</p>}
+        </div>
         <div id="user-pets">{user ? <PetTable /> : null}</div>
         <div id="user-appointments">{user ? <UserAppointments /> : null}</div>
       </div>
