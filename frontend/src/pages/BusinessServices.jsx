@@ -410,7 +410,11 @@ function BusinessServices() {
   }
 
   if (loading) {
-    return <p>Loading services...</p>;
+    return (
+      <section className="business-services business-services-loading">
+        <p role="status">Loading services...</p>
+      </section>
+    );
   }
 
   return (

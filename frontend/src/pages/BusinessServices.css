@@ -3,6 +3,11 @@
   PetCare Business Service Styling
 */
 
+/* Ken Yong: Keep the footer below the viewport while services load. */
+.business-services-loading {
+  min-height: 100vh;
+}
+
 .business-services {
   width: 100%;
   max-width: 1300px;

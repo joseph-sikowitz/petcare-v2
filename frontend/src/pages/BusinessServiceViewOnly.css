@@ -10,9 +10,10 @@
   margin-bottom: 0.5rem;
 }
 
+/* Ken Yong: Improve subtitle contrast against the cream background for WCAG AA accessibility. */
 .service-view-page > p {
   text-align: center;
-  color: var(--color-muted);
+  color: #23546f;
 }
 
 /* Improvement 4: Search is now part of the full-width filter row */
@@ -185,6 +186,16 @@
   margin-top: 24px;
   text-align: center;
   color: #666;
+}
+
+/* Ken Yong: Reserve viewport space while service cards load to prevent layout shifts. */
+.service-view-loading {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 24px;
+  color: var(--color-muted);
 }
 
 /* Responsive filter layout */

@@ -298,9 +298,9 @@ function BusinessServiceViewOnly() {
       </div>
 
       {loading && (
-        <p className="service-view-empty" role="status">
-          Loading services...
-        </p>
+        <div className="service-view-loading" role="status">
+          <p>Loading services...</p>
+        </div>
       )}
 
       {error && <p className="petcare-error">{error}</p>}
