@@ -40,8 +40,10 @@ Each page of the PetCare application was tested for accessibility using Axe and 
 **Accessibility Testing:**
 
 ![User Profile - Axe](frontend/public/users-axe-results.png)
+*Axe result for User Profile page*
 
 ![User Profile - Lighthouse](frontend/public/users-lighthouse-results.png)
+*Lighthouse result for User Profile page*
 
 ## Demo and Presentation Video
 
