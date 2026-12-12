@@ -81,6 +81,11 @@
   font-size: 24px;
 }
 
+/* Ken Yong: Reserve space for dashboard statistics while API data loads. */
+.dashboard-overview > p[role="status"] {
+  min-height: 168px;
+}
+
 /* Ken Yong: Display four summary cards on desktop and fewer columns on mobile. */
 .dashboard-stats {
   display: grid;
@@ -149,6 +154,11 @@
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+/* Ken Yong: Reduce layout shifts while upcoming appointments load. */
+.dashboard-upcoming > p[role="status"] {
+  min-height: 250px;
 }
 
 .dashboard-upcoming-list {
