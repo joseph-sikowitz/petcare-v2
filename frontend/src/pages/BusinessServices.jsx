@@ -25,6 +25,10 @@ const emptyForm = {
 function BusinessServices() {
   const user = useUser();
   const [searchParams, setSearchParams] = useSearchParams();
+  // Ken Yong: Start at the top when opening Manage Services.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
   const [services, setServices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -445,6 +449,18 @@ function BusinessServices() {
         </p>
       )}
 
+      {/* Improvement 1: Add Service stays inline */}
+      {showForm && editingId === null && (
+        <BusinessServiceForm
+          editingId={editingId}
+          formData={formData}
+          saving={saving}
+          onChange={handleChange}
+          onSubmit={handleSubmit}
+          onCancel={handleCancel}
+        />
+      )}
+
       {/* Improvement 4: Service search, filter, sort, and autocomplete */}
       <div
         className="services-filters"
@@ -582,18 +598,6 @@ function BusinessServices() {
           Reset Filters
         </button>
       </div>
-
-      {/* Improvement 1: Add Service stays inline */}
-      {showForm && editingId === null && (
-        <BusinessServiceForm
-          editingId={editingId}
-          formData={formData}
-          saving={saving}
-          onChange={handleChange}
-          onSubmit={handleSubmit}
-          onCancel={handleCancel}
-        />
-      )}
 
       {/* Improvement 1: Accessible Edit Service modal */}
       {showForm && editingId !== null && (
