@@ -205,8 +205,8 @@ PetCare uses MongoDB for its application data. The design document identifies th
 
 - **Users:** User account and business owner information (over 1,000 records).
 - **Pets:** Client pet profile information (over 1,000 records).
-- **Services:** Service descriptions, prices, durations, and active status.
-- **Appointments:** Customer and pet bookings, selected services, dates, times, and statuses.
+- **Services:** Service descriptions, prices, durations and active status (over 1,000 records).
+- **Appointments:** Customer and pet bookings, selected services, dates, times and statuses (over 1,000 records).
 
 **Exact collection names and database configuration:**
 
@@ -380,7 +380,7 @@ npm run build
 
 ## Generative AI Usage
 
-The following prompts were documented during PetCare development. AI-generated outputs were used as assistance for sample data, visual assets, styling and understanding/debugging frontend behavior.
+The following prompts were documented during PetCare development. AI-generated outputs were used as assistance for understanding/debugging frontend behavior.
 
 ### ChatGPT 6 — Debugging React State and Data Sync
 
