@@ -48,7 +48,7 @@ _Lighthouse result for User Profile page (Joe)_
 ![Business Manage Appointment - Axe](frontend/public/AXE%20Manage%20Appointment.png)
 _Axe result for Business Manage Appointment page (Ken)_
 
-![Business Manage Appointment - Lighthouse](frontend/public/LH%20Manage%20Appointment.png)
+![Business Manage Appointment - Lighthouse](frontend/public/LHManageAppointment.png)
 _Lighthouse result for Business Manage Appointment page (Ken)_
 
 ### Usability
@@ -160,6 +160,44 @@ Use these credentials to log in as a business owner and test the Business Dashbo
 | Git & GitHub                  | Version control and team collaboration                       |
 | Mockaroo                      | Sample data generation for testing                           |
 | Render                        | Deployment platform for production                           |
+
+## Color Palette and Typography
+
+PetCare uses a consistent color palette and typography system defined in `frontend/src/styles/global.css`. The design focuses on creating a friendly, welcoming and professional appearance suitable for a pet care application.
+
+### Color Palette
+
+| Color         | Hex Code  | Purpose                                    |
+| ------------- | --------- | ------------------------------------------ |
+| Primary Blue  | `#347BA1` | Primary buttons, links and interactions    |
+| Dark Blue     | `#23546F` | Headings and button hover states           |
+| Light Blue    | `#E7F3FA` | Secondary buttons and highlights           |
+| Coral         | `#F19A78` | Accent color and keyboard focus indicators |
+| Warm Cream    | `#FFF6EF` | Main page background                       |
+| White         | `#FFFFFF` | Cards, forms and content backgrounds       |
+| Dark Slate    | `#263747` | Main text                                  |
+| Muted Gray    | `#64748B` | Secondary text                             |
+| Success Green | `#287D60` | Success and approval-related states        |
+| Danger Red    | `#C53D46` | Delete, error and cancellation states      |
+
+The blue and cream colors establish PetCare's visual identity while coral adds warmth to the interface. Green and red are used as semantic colors to distinguish successful or approved actions from destructive actions and errors.
+
+Colors are defined using CSS variables in `global.css` to promote consistency across the application and simplify future styling updates.
+
+### Typography
+
+PetCare uses two Google Fonts based on the font pairing recommendation from [Fontpair](https://fontpair.co/pairings/gloock-inter):
+
+- **Gloock:** A serif font used for major headings (`h1`, `h2` and `h3`) to create a distinctive and welcoming appearance.
+- **Inter:** A sans-serif font used for body text, buttons, labels and form fields to improve readability.
+
+This font pairing creates a clear visual hierarchy while maintaining a consistent appearance across desktop and mobile devices.
+
+### Consistent Interface Styling
+
+PetCare uses shared CSS variables for colors, border radii and card shadows. Primary buttons use blue, secondary buttons use light blue and error messages use red styling. Form inputs and cards follow consistent styling conventions throughout the application.
+
+The application also uses coral-colored keyboard focus indicators to improve visibility when navigating with a keyboard.
 
 ## Database
 
