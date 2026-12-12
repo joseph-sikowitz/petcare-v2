@@ -48,7 +48,7 @@ _Lighthouse result for User Profile page (Joe)_
 ![Business Manage Appointment - Axe](frontend/public/AXE%20Manage%20Appointment.png)
 _Axe result for Business Manage Appointment page (Ken)_
 
-![Business Manage Appointment - Lighthouse](frontend/public/LH Manage Appointment.png)
+![Business Manage Appointment - Lighthouse](frontend/public/LH%20Manage%20Appointment.png)
 _Lighthouse result for Business Manage Appointment page (Ken)_
 
 ### Usability
