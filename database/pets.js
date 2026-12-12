@@ -11,7 +11,7 @@ dotenv.config({ quiet: true });
 
 const connection = db();
 const collection = await connection.getCollection(
-  process.env.MONGODB_COLLECTION_PETS
+  process.env.MONGODB_COLLECTION_PETS,
 );
 
 // Get a count of total pet documents in database
@@ -112,7 +112,7 @@ export async function putPet(id, body) {
     { _id: new ObjectId(id) },
     {
       $set: { ...dataToAdd },
-    }
+    },
   );
 
   return { ...dataToAdd, _id: new ObjectId(id) };

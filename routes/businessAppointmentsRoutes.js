@@ -67,7 +67,7 @@ router.get("/business/appointments", isAuthenticated, async (req, res) => {
       startTime,
       endTime,
       search?.trim() ?? "",
-      showAllDates
+      showAllDates,
     );
     return res.json(appointments);
   } catch (error) {
@@ -110,7 +110,7 @@ router.get(
         error: "Failed to retrieve appointment suggestions",
       });
     }
-  }
+  },
 );
 
 // READ: Search customers by name
@@ -136,7 +136,7 @@ router.get(
       console.error("Error searching customers:", error);
       return res.status(500).json({ error: "Failed to search customers" });
     }
-  }
+  },
 );
 
 // READ: Retreive appointments by customer ID
@@ -160,7 +160,7 @@ router.get(
         .status(500)
         .json({ error: "Failed to retrieve appointments by customer ID" });
     }
-  }
+  },
 );
 
 // READ: Retrieve pets belonging to a customer
@@ -186,7 +186,7 @@ router.get(
       console.error("Error retrieving pets:", error);
       return res.status(500).json({ error: "Failed to retrieve pets" });
     }
-  }
+  },
 );
 
 // CREATE: Add a new appointment
@@ -202,7 +202,7 @@ router.post("/business/appointments", isAuthenticated, async (req, res) => {
     // Validate input data
     if (
       ![user_id, pet_id, service_id].every(
-        (id) => typeof id === "string" && /^[0-9a-fA-F]{24}$/.test(id)
+        (id) => typeof id === "string" && /^[0-9a-fA-F]{24}$/.test(id),
       ) ||
       typeof startTime !== "string" ||
       !Number.isFinite(Date.parse(startTime)) ||
@@ -246,7 +246,7 @@ router.put("/business/appointments/:id", isAuthenticated, async (req, res) => {
     // Validate input data
     if (
       ![user_id, pet_id, service_id].every(
-        (value) => typeof value === "string" && /^[0-9a-fA-F]{24}$/.test(value)
+        (value) => typeof value === "string" && /^[0-9a-fA-F]{24}$/.test(value),
       ) ||
       typeof startTime !== "string" ||
       !Number.isFinite(Date.parse(startTime)) ||
@@ -307,7 +307,7 @@ router.delete(
       console.error("Error deleting appointment:", error);
       return res.status(500).json({ error: "Failed to delete appointment" });
     }
-  }
+  },
 );
 
 export default router;

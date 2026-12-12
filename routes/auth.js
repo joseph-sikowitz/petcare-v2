@@ -37,7 +37,7 @@ router.post("/register", async (req, res) => {
     // Validation
     if (!username || !password || !firstName || !lastName || !email) {
       res.redirect(
-        "/login?msg='Must include username, password, first name, last name, and email'"
+        "/login?msg='Must include username, password, first name, last name, and email'",
       );
       return;
     }
@@ -95,7 +95,7 @@ router.post(
       return res.redirect("/business/dashboard");
     }
     return res.redirect("/user/dashboard");
-  }
+  },
 );
 
 // Get current user (protected route)
@@ -106,7 +106,7 @@ router.get("/user", isAuthenticated, (req, res) => {
     "user:",
     req.user,
     "auth:",
-    req.isAuthenticated()
+    req.isAuthenticated(),
   );
   delete req.user.password;
   res.json({ user: req.user });

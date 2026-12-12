@@ -52,7 +52,7 @@ export async function getAppointmentsByDate(
   startTime,
   endTime,
   search = "",
-  allDates = false
+  allDates = false,
 ) {
   const collection = await db.getCollection("appointments");
 
@@ -234,7 +234,7 @@ export async function updateAppointment(id, appointment) {
 
   const result = await collection.updateOne(
     { _id: new ObjectId(id) },
-    { $set: updates }
+    { $set: updates },
   );
 
   return result.matchedCount > 0;
