@@ -5,7 +5,7 @@
   User edit modal
 */
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import PropTypes from "prop-types";
 
 import { useUser } from "../context/UserContext.jsx";
@@ -16,6 +16,15 @@ const PETS_API_URL = "/api/pets";
 
 export default function PetAddModal({ title, message, onCancel, setPets }) {
   const user = useUser();
+  useEffect(() => {
+    function handleKeyDown(event) {
+      if (event.key === "Escape") {
+        onCancel();
+      }
+    }
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [onCancel]);
 
   const [formData, setFormData] = useState({
     name: "",
