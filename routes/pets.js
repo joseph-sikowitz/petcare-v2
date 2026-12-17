@@ -13,8 +13,12 @@ import {
   putPet,
   deletePet,
 } from "../database/pets.js";
+import { isAuthenticated } from "../middleware/auth.js";
 
 const petsRouter = express.Router();
+
+// Only logged-in users can read, add, edit, or delete pets
+petsRouter.use("/pets", isAuthenticated);
 
 // GET for total pets documents
 petsRouter.get("/pets/count", async (req, res) => {

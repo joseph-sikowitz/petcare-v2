@@ -13,8 +13,12 @@ import {
   putUser,
   deleteUser,
 } from "../database/users.js";
+import { isAuthenticated } from "../middleware/auth.js";
 
 const usersRouter = express.Router();
+
+// Only logged-in users can read, edit, or delete user accounts
+usersRouter.use("/users", isAuthenticated);
 
 // GET for total users documents
 usersRouter.get("/users/count", async (req, res) => {
