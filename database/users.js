@@ -21,7 +21,10 @@ export async function getUserCount() {
 
 // Get a single user by ObjectId
 export async function getUserById(id) {
-  return await collection.findOne({ _id: new ObjectId(id) });
+  return await collection.findOne(
+    { _id: new ObjectId(id) },
+    { projection: { password: 0 } }
+  );
 }
 
 // Helper function for parsing URL query parameters
@@ -52,9 +55,11 @@ function buildQuery(query) {
 // Search for users by URL parameters
 export async function getUserByQuery(query) {
   const mongoQuery = buildQuery(query);
-  return await collection.find(mongoQuery).sort({ lastName: 1 }).toArray();
+  return await collection
+    .find(mongoQuery, { projection: { password: 0 } })
+    .sort({ lastName: 1 })
+    .toArray();
 }
-
 // Add a new user to the collection
 export async function postUser(newUser) {
   const {
